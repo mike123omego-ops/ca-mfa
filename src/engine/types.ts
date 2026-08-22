@@ -27,7 +27,7 @@ export interface UserContext {
   technicalKnowledge: "Low" | "Medium" | "High"; // Section G
   frequentDeviceOrSimChange: boolean; // Section D primary-cause data
   costSensitive: boolean;
-  currentMethod: string; // most-used method today (Table 4.8) — retained under Rule 3
+  currentMethod: string; // most-used method today — retained under Rule 3
 }
 
 // Layer 2 — Context Classification (derived profiles)

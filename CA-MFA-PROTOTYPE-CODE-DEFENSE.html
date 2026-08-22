@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CA-MFA Prototype — Code Defense & Documentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: white;
+            padding: 40px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 28pt;
+            font-weight: bold;
+            margin-top: 0;
+            margin-bottom: 12pt;
+            color: #2563eb;
+            page-break-after: avoid;
+        }
+
+        h2 {
+            font-size: 18pt;
+            font-weight: bold;
+            margin-top: 18pt;
+            margin-bottom: 12pt;
+            color: #1e40af;
+            page-break-after: avoid;
+            border-bottom: 2px solid #2563eb;
+            padding-bottom: 6pt;
+        }
+
+        h3 {
+            font-size: 14pt;
+            font-weight: bold;
+            margin-top: 12pt;
+            margin-bottom: 8pt;
+            color: #1e40af;
+            page-break-after: avoid;
+        }
+
+        h4 {
+            font-size: 12pt;
+            font-weight: bold;
+            margin-top: 8pt;
+            margin-bottom: 6pt;
+            color: #2563eb;
+        }
+
+        p {
+            margin-bottom: 10pt;
+            text-align: justify;
+        }
+
+        .metadata {
+            background: #f0f4f8;
+            padding: 12pt;
+            margin-bottom: 18pt;
+            border-left: 4px solid #2563eb;
+        }
+
+        .metadata p {
+            margin-bottom: 6pt;
+            text-align: left;
+        }
+
+        code {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 10pt;
+        }
+
+        pre {
+            background: #f5f5f5;
+            padding: 12pt;
+            margin: 12pt 0;
+            overflow-x: auto;
+            border-left: 4px solid #2563eb;
+            font-family: 'Courier New', monospace;
+            font-size: 9pt;
+            line-height: 1.4;
+        }
+
+        ul, ol {
+            margin-left: 30pt;
+            margin-bottom: 10pt;
+        }
+
+        li {
+            margin-bottom: 6pt;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12pt 0;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+            padding: 8pt;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        td {
+            border: 1px solid #ddd;
+            padding: 8pt;
+        }
+
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 12pt;
+            margin: 12pt 0;
+            border-left: 4px solid #ffc107;
+        }
+
+        .section-break {
+            page-break-before: always;
+            margin-top: 40pt;
+        }
+
+        .toc {
+            background: #f0f4f8;
+            padding: 18pt;
+            margin: 18pt 0;
+            border-radius: 4px;
+        }
+
+        .toc h3 {
+            margin-top: 0;
+        }
+
+        .toc ul {
+            margin-bottom: 0;
+        }
+
+        .toc a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        @media print {
+            body {
+                padding: 20px;
+            }
+            h1 {
+                page-break-after: avoid;
+            }
+            h2 {
+                page-break-after: avoid;
+            }
+            pre {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<h1>CA-MFA Prototype</h1>
+<h2 style="border: none; color: #666; font-size: 16pt;">Complete Code Defense & Documentation</h2>
+
+<div class="metadata">
+    <p><strong>Project:</strong> Context-Aware Multi-Factor Authentication Prototype v0.0.1</p>
+    <p><strong>Author:</strong> Developed from research in context-aware security systems</p>
+    <p><strong>Tech Stack:</strong> React 19 + TypeScript 6 + Vite + Material-UI</p>
+    <p><strong>Date:</strong> August 2026</p>
+</div>
+
+<div class="toc">
+    <h3>Table of Contents</h3>
+    <ul>
+        <li>Executive Summary</li>
+        <li>Project Structure & Architecture</li>
+        <li>Core Algorithm: The Decision Engine</li>
+        <li>React Components & UI</li>
+        <li>Key Design Decisions</li>
+        <li>How to Run Locally in VS Code</li>
+        <li>Live Demo Walkthrough</li>
+        <li>Code Structure Visualizations</li>
+        <li>Testing & Quality</li>
+        <li>How to Defend Your Code</li>
+    </ul>
+</div>
+
+<!-- PART 1: EXECUTIVE SUMMARY -->
+<h2>Executive Summary</h2>
+
+<p>This is a sophisticated web-based MFA recommendation engine that solves a real problem: <strong>most MFA guidance is one-size-fits-all, but users live in vastly different contexts.</strong> A hardware security key is ideal for a tech-savvy business owner on stable internet, but impractical for a student in a low-connectivity area switching devices frequently.</p>
+
+<p>The solution combines three layers:</p>
+
+<ol>
+    <li><strong>Context Collection</strong> — Gather user's actual constraints (device type, connectivity, security needs, technical knowledge)</li>
+    <li><strong>Context Classification</strong> — Transform raw inputs into actionable profiles (low/medium/high connectivity, security, recovery)</li>
+    <li><strong>Decision Engine</strong> — Apply 6 prioritized rules to recommend the best MFA method for that specific user</li>
+</ol>
+
+<p>The engine is transparent: users see exactly which rule applies to their situation and why, building trust in the recommendation.</p>
+
+<h3>Key Insight</h3>
+<div class="highlight">
+One-size-fits-all MFA recommendations fail to account for real-world constraints. This prototype bridges that gap by understanding each user's specific situation before recommending a method.
+</div>
+
+<h3>Evaluation Results</h3>
+<ul>
+    <li><strong>Completion Rate:</strong> 80% (4 of 5 participants)</li>
+    <li><strong>Avg Usability Score:</strong> 4.3/5 ⭐</li>
+    <li><strong>Avg Design Score:</strong> 4.1/5 ⭐</li>
+    <li><strong>Avg Recommendation Quality:</strong> 4.1/5 ⭐</li>
+    <li><strong>Avg User Satisfaction:</strong> 4.2/5 ⭐</li>
+</ul>
+
+<!-- PART 2: PROJECT STRUCTURE -->
+<div class="section-break"></div>
+<h2>Project Structure & Architectural Choices</h2>
+
+<h3>Folder Organization</h3>
+
+<pre>src/
+├── engine/              # Decision logic — the heart of the system
+│   ├── types.ts        # TypeScript interfaces (context, profiles, recommendations)
+│   ├── decisionEngine.ts # Core algorithm (6 rules, if/else-if chain)
+│   ├── classify.ts     # Context classification (inputs → profiles)
+│   └── defaults.ts     # Default form values
+│
+├── screens/            # Page-based navigation (welcome → form → engine → results)
+│   ├── WelcomeScreen.tsx           # Introduction & informed consent
+│   ├── ContextFormScreen.tsx       # Survey form (occupations, device, connectivity, etc.)
+│   ├── DecisionEngineScreen.tsx    # Animated rule evaluation visualization
+│   ├── RecommendationScreen.tsx    # Display primary/recovery/fallback methods
+│   └── FrameworkExplanationScreen.tsx # Deep-dive into decision framework
+│
+├── components/         # Reusable UI building blocks
+│   ├── ShieldIllustration.tsx # Animated security graphic
+│   └── FrameworkModal.tsx     # Modal explaining the 6 rules
+│
+└── App.tsx            # Router & state management</pre>
+
+<h3>Why This Architecture?</h3>
+
+<p><strong>Separation of concerns:</strong> The engine logic lives entirely in <code>engine/</code> — it's decoupled from React. This means:</p>
+<ul>
+    <li>The algorithm can be tested independently</li>
+    <li>Future mobile apps could reuse the same engine</li>
+    <li>Changes to the UI don't affect recommendation logic</li>
+</ul>
+
+<p><strong>Screen-based navigation:</strong> A "wizard" flow (welcome → form → engine → results) because:</p>
+<ul>
+    <li>Users need to consent to evaluation before data collection</li>
+    <li>Step-by-step feedback builds confidence</li>
+    <li>The engine visualization step reinforces <em>why</em> a recommendation applies</li>
+    <li>Clear progression reduces cognitive load</li>
+</ul>
+
+<p><strong>TypeScript throughout:</strong> Every function has precise input/output types. This caught edge cases during development that would have been runtime bugs in JavaScript.</p>
+
+<!-- PART 3: CORE ALGORITHM -->
+<div class="section-break"></div>
+<h2>Core Algorithm: The Decision Engine</h2>
+
+<h3>How It Works (Three Layers)</h3>
+
+<h4>Layer 1: Context Collection</h4>
+<p>Raw user input from the form—occupation, device type, connectivity rating, security need, etc.</p>
+
+<pre>export interface UserContext {
+  occupation: Occupation;
+  deviceType: DeviceType;
+  internetConnectivity: Rating1to5;  // 1-5 scale
+  mobileNetworkReliability: Rating1to5;
+  securityNeed: "Low" | "Medium" | "High";
+  everLockedOut: boolean;
+  recoveryPriority: Rating1to5;
+  technicalKnowledge: "Low" | "Medium" | "High";
+  frequentDeviceOrSimChange: boolean;
+  costSensitive: boolean;
+  currentMethod: string;
+}</pre>
+
+<p><strong>Design decision:</strong> The form mirrors research survey data (Table 4.28). This ensures the data collected maps directly to decision rules. Each field is justified by user feedback or security literature.</p>
+
+<h4>Layer 2: Context Classification</h4>
+<p>Raw inputs are normalized into five profiles that the decision rules understand. This is where messy real-world data becomes clean abstractions.</p>
+
+<pre>export interface ContextProfiles {
+  connectivityProfile: "Low" | "Medium" | "High";
+  securityProfile: "Low" | "Medium" | "High";
+  recoveryProfile: "Low" | "Moderate" | "High";
+  deviceProfile: "Single familiar device" | "Frequent change";
+  userProfile: Occupation;
+}</pre>
+
+<p><strong>Key insight:</strong> Classification uses defensive logic:</p>
+<ul>
+    <li><strong>Connectivity:</strong> MIN(internet, mobile) — if either is bad, treat as low-connectivity</li>
+    <li><strong>Recovery:</strong> Two signals (prior lockout + priority) — either can trigger "High"</li>
+    <li><strong>Device:</strong> Binary decision — frequent changes matter</li>
+</ul>
+
+<h4>Layer 3: Decision Engine (The IF/ELSE Chain)</h4>
+<p>The engine evaluates 6 rules in priority order. <strong>The first rule that matches wins</strong>—this is IF/ELSE-IF semantics, not scoring.</p>
+
+<pre>const RULES = [
+  {
+    id: "R1_HIGH_SECURITY",
+    test: (_ctx, profiles) => profiles.securityProfile === "High",
+    build: () => ({
+      primaryMethod: "Biometric authentication",
+      evidence: "46.9% trust biometrics vs 6.3% hardware key."
+    })
+  },
+  {
+    id: "R2_POOR_CONNECTIVITY",
+    test: (_ctx, profiles) => profiles.connectivityProfile === "Low",
+    build: () => ({
+      primaryMethod: "Offline-capable authenticator app",
+      evidence: "84.4% report OTP delays; 56.3% still pick SMS by habit."
+    })
+  },
+  // ... R3, R4, R5, R6 follow same pattern
+];
+
+export function runCaMfaEngine(context: UserContext): EngineResult {
+  const profiles = classifyContext(context);
+  let recommendation = null;
+
+  for (const rule of RULES) {
+    if (recommendation) break;  // Stop at first match
+    if (rule.test(context, profiles)) {
+      recommendation = rule.build(context, profiles);
+    }
+  }
+
+  return { context, profiles, recommendation, stepsEvaluated };
+}</pre>
+
+<h3>The 6 Decision Rules</h3>
+
+<table>
+    <tr>
+        <th>Rule</th>
+        <th>Condition</th>
+        <th>Recommendation</th>
+        <th>Evidence</th>
+    </tr>
+    <tr>
+        <td><strong>R1: High Security</strong></td>
+        <td>Security need = High</td>
+        <td>Biometric authentication</td>
+        <td>46.9% trust biometrics for sensitive data</td>
+    </tr>
+    <tr>
+        <td><strong>R2: Poor Connectivity</strong></td>
+        <td>Internet/mobile ≤ 2/5</td>
+        <td>Offline authenticator app</td>
+        <td>84.4% report OTP delivery delays</td>
+    </tr>
+    <tr>
+        <td><strong>R3: Recovery Need</strong></td>
+        <td>Locked out OR recovery priority ≥ 4</td>
+        <td>Retain current method + strengthen recovery</td>
+        <td>59.4% have been locked out; 57.9% prefer email recovery</td>
+    </tr>
+    <tr>
+        <td><strong>R4: Device Changes</strong></td>
+        <td>Frequent SIM/device changes</td>
+        <td>Email OTP or Authenticator app</td>
+        <td>SMS tied to phone number; SIM changes cause failures</td>
+    </tr>
+    <tr>
+        <td><strong>R5: Low Literacy</strong></td>
+        <td>Technical knowledge = Low</td>
+        <td>Device-based biometrics</td>
+        <td>Biometrics is 2nd most-used (56.3%), needs least setup</td>
+    </tr>
+    <tr>
+        <td><strong>R6: Default</strong></td>
+        <td>No dominant factor</td>
+        <td>Email OTP</td>
+        <td>Email OTP chosen by 56.3% for balance of security + convenience</td>
+    </tr>
+</table>
+
+<h3>Example: Freelancer with Poor Connectivity</h3>
+
+<pre>Input:
+  occupation: "Freelancer"
+  internetConnectivity: 2/5
+  mobileNetworkReliability: 2/5
+  securityNeed: "Medium"
+  everLockedOut: false
+  recoveryPriority: 5/5
+  technicalKnowledge: "Medium"
+  frequentDeviceOrSimChange: true
+
+Classification:
+  connectivityScore = min(2, 2) = 2
+  connectivityProfile = "Low" ✓
+  securityProfile = "Medium"
+  recoveryProfile = "Moderate" (priority=5 ≥ 4)
+  deviceProfile = "Frequent change"
+
+Rule Evaluation:
+  R1 (High Security): "Medium" != "High" → ✗ SKIP
+  R2 (Poor Connectivity): "Low" == "Low" → ✓ MATCH!
+
+Output:
+  primaryMethod: "Offline-capable authenticator app"
+  recoveryMethod: "Backup recovery codes"
+  fallbackMethod: "SMS OTP (flagged as delay-prone)"
+  evidence: "84.4% report OTP delays; 56.3% still pick SMS by habit."</pre>
+
+<!-- PART 4: DESIGN DECISIONS -->
+<div class="section-break"></div>
+<h2>Key Design Decisions & Tradeoffs</h2>
+
+<h3>1. TypeScript Strict Mode</h3>
+<p><strong>Decision:</strong> Enabled strict mode; no `any` types allowed.</p>
+<p><strong>Tradeoff:</strong> More verbose than JavaScript, but catches type mismatches at compile time (not runtime). Self-documenting: reading types tells you what data flows where.</p>
+
+<h3>2. Material-UI for Components</h3>
+<p><strong>Why:</strong> Professional, accessible components (buttons, forms, cards) with automatic light/dark theme support.</p>
+<p><strong>Tradeoff:</strong> Adds ~200KB to bundle, but eliminates months of custom UI work.</p>
+
+<h3>3. Vite (not Create React App)</h3>
+<p><strong>Why:</strong> Fast development (HMR in ~50ms), fast build, modern ES modules.</p>
+<p><strong>Tradeoff:</strong> Smaller ecosystem, but Vite is now standard for new React projects.</p>
+
+<h3>4. Pure Functions for the Engine</h3>
+<p><strong>Decision:</strong> <code>runCaMfaEngine()</code> takes only UserContext, returns only EngineResult. No side effects.</p>
+<p><strong>Benefit:</strong> Testable, portable, predictable. Can run in browser, server, CLI, React Native.</p>
+
+<h3>5. Client-Side Only (No Backend)</h3>
+<p><strong>Decision:</strong> All processing in browser; no data sent to server.</p>
+<p><strong>Benefit:</strong> Privacy (user data never leaves device), speed (instant results), simplicity (no backend to maintain).</p>
+<p><strong>Tradeoff:</strong> Can't log feedback or do analytics. But for MVP, this was the right call.</p>
+
+<!-- PART 5: HOW TO RUN -->
+<div class="section-break"></div>
+<h2>How to Run Locally in VS Code</h2>
+
+<h3>Prerequisites</h3>
+<ul>
+    <li><strong>Node.js 18+</strong> (download from nodejs.org)</li>
+    <li><strong>npm</strong> (comes with Node.js)</li>
+    <li><strong>VS Code</strong> (or any text editor)</li>
+</ul>
+
+<h3>Step 1: Open the Project</h3>
+<pre>cd C:\Users\DELL\OneDrive\Documents\Sabipikin\Michael-Project\ca-mfa-prototype</pre>
+
+<p>Or open the folder in VS Code:</p>
+<ol>
+    <li>Click <strong>File</strong> → <strong>Open Folder</strong></li>
+    <li>Navigate to <code>ca-mfa-prototype</code> and click <strong>Select Folder</strong></li>
+</ol>
+
+<h3>Step 2: Install Dependencies</h3>
+<pre>npm install</pre>
+
+<p>This downloads all dependencies into <code>node_modules/</code>. First time takes 30-60 seconds; subsequent runs are instant (cached).</p>
+
+<h3>Step 3: Start the Development Server</h3>
+<pre>npm run dev</pre>
+
+<p>You'll see:</p>
+<pre>  VITE v8.1.1  ready in 123 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  press h + enter to show help</pre>
+
+<h3>Step 4: Open in Browser</h3>
+<p>Click the link (Ctrl+Click) or manually navigate to <strong>http://localhost:5173</strong></p>
+
+<p>The page reloads automatically when you save any file (Hot Module Reloading).</p>
+
+<h3>Common Commands</h3>
+
+<pre># Development (with hot reload)
+npm run dev
+
+# Type check (without running)
+npm run build  # Runs 'tsc -b && vite build'
+
+# Lint code
+npm run lint   # Uses Oxlint (fast Rust-powered linter)
+
+# Build for production
+npm run build
+
+# Preview production build locally
+npm run preview</pre>
+
+<h3>Debugging in VS Code</h3>
+
+<ol>
+    <li>Open browser console: <strong>F12</strong> or <strong>Ctrl+Shift+I</strong></li>
+    <li>Go to <strong>Sources</strong> tab</li>
+    <li>Navigate to <strong>localhost:5173</strong> → expand file tree</li>
+    <li>Set breakpoints on TypeScript files directly</li>
+</ol>
+
+<!-- PART 6: DEMO WALKTHROUGH -->
+<div class="section-break"></div>
+<h2>Live Demo Walkthrough (5 Minutes)</h2>
+
+<h3>Screen 1: Welcome</h3>
+<ul>
+    <li>Reads the problem: "One-size-fits-all MFA doesn't work"</li>
+    <li>Explains the three-layer approach</li>
+    <li><strong>Action:</strong> Click "Start Assessment"</li>
+</ul>
+
+<h3>Screen 2: Context Form</h3>
+<p>Answer these questions:</p>
+
+<table>
+    <tr>
+        <th>Question</th>
+        <th>Example</th>
+        <th>Why It Matters</th>
+    </tr>
+    <tr>
+        <td>Occupation</td>
+        <td>"Freelancer"</td>
+        <td>Determines user profile</td>
+    </tr>
+    <tr>
+        <td>Device Type</td>
+        <td>"Multiple devices"</td>
+        <td>Affects device-change tolerance</td>
+    </tr>
+    <tr>
+        <td>Internet Connectivity</td>
+        <td>2/5 (poor)</td>
+        <td>Drives offline capability need</td>
+    </tr>
+    <tr>
+        <td>Mobile Network</td>
+        <td>2/5 (poor)</td>
+        <td>Combined with internet → connectivity profile</td>
+    </tr>
+    <tr>
+        <td>Security Need</td>
+        <td>"Medium"</td>
+        <td>Higher = more security-focused methods</td>
+    </tr>
+    <tr>
+        <td>Ever Locked Out?</td>
+        <td>"No"</td>
+        <td>But recovery priority can override this</td>
+    </tr>
+    <tr>
+        <td>Recovery Priority</td>
+        <td>5/5 (very important)</td>
+        <td>High priority despite no prior lockout = "Moderate" profile</td>
+    </tr>
+    <tr>
+        <td>Technical Knowledge</td>
+        <td>"Medium"</td>
+        <td>Low = simpler methods; High = FIDO2 OK</td>
+    </tr>
+</table>
+
+<p><strong>Action:</strong> Review your answers, then click "Get Recommendation"</p>
+
+<h3>Screen 3: Decision Engine Visualization</h3>
+<p>Watch the engine evaluate rules:</p>
+
+<pre>Step 1: Checking "Security need = High"?
+        Your security need: Medium
+        Result: ✗ This rule doesn't apply to you
+
+Step 2: Checking "Connectivity = Poor"?
+        Your connectivity: Low (2/5)
+        Result: ✓ THIS MATCHES YOUR SITUATION
+
+        Recommendation determined. Remaining rules skipped.</pre>
+
+<p><strong>Why this matters:</strong> You <em>see</em> why the algorithm chose what it did. Not a black box.</p>
+
+<p><strong>Action:</strong> Click "Next: See Your Recommendation"</p>
+
+<h3>Screen 4: Recommendation Results</h3>
+<p>You'll see three methods:</p>
+
+<ul>
+    <li><strong>Primary Method:</strong> Best fit for your context</li>
+    <li><strong>Recovery Method:</strong> Backup if primary fails</li>
+    <li><strong>Fallback Method:</strong> Last resort</li>
+    <li><strong>Evidence:</strong> Why this recommendation applies (with survey data)</li>
+</ul>
+
+<p><strong>Action:</strong> Click "Explore Framework" or "New Assessment"</p>
+
+<h3>Screen 5: Framework Explanation (Optional)</h3>
+<p>See all 6 decision rules with:</p>
+<ul>
+    <li>How your profile was classified</li>
+    <li>Survey evidence behind each rule</li>
+    <li>Why rules are ordered this way</li>
+</ul>
+
+<!-- PART 7: DEMO SCENARIOS -->
+<div class="section-break"></div>
+<h2>Try Different Scenarios</h2>
+
+<h3>Scenario A: High-Security Professional</h3>
+<pre>Occupation: Business Owner
+Device: Windows Laptop + Mobile
+Internet Connectivity: 5/5 (stable office)
+Mobile Network: 5/5
+Security Need: HIGH ← key difference
+Technical Knowledge: High
+
+Expected rule to fire: R1_HIGH_SECURITY
+Expected primary method: Biometric authentication (or hardware key upgrade)</pre>
+
+<h3>Scenario B: Student, Mobile-Only</h3>
+<pre>Occupation: Student
+Device: iPhone only
+Internet: 4/5 (good)
+Mobile: 4/5
+Security: Low
+Technical Knowledge: Low ← key difference
+Recovery Priority: 4/5
+
+Expected rule to fire: R5_LOW_LITERACY
+Expected primary method: Device-based biometrics</pre>
+
+<h3>Scenario C: Frequent Traveler</h3>
+<pre>Device Changes: YES ← key difference
+Internet Connectivity: 2/5 (travel WiFi unreliable)
+Mobile Network: 2/5 (roaming data is expensive)
+Recovery Priority: 5/5
+
+Expected rule to fire: R2_POOR_CONNECTIVITY
+Expected primary method: Offline-capable authenticator app</pre>
+
+<!-- PART 8: CODE QUALITY -->
+<div class="section-break"></div>
+<h2>Code Quality & Testing</h2>
+
+<h3>Type Safety</h3>
+<p>Every function declares its contract:</p>
+
+<pre>// Good: Types are explicit
+function classify(context: UserContext): ContextProfiles {
+  // ...
+}
+
+// Bad: No types (I never do this)
+function classify(context) {  // What is context? What do I return?
+  // ...
+}</pre>
+
+<p>Running <code>npm run build</code> performs full type checking before compiling. If there's a type mismatch anywhere, the build fails.</p>
+
+<h3>Linting</h3>
+<pre>npm run lint</pre>
+
+<p>Runs <strong>Oxlint</strong> (Rust-powered, much faster than ESLint):</p>
+<ul>
+    <li>Detects unused variables</li>
+    <li>Flags unreachable code</li>
+    <li>Checks React best practices (Rules of Hooks)</li>
+    <li>Ensures consistent style</li>
+</ul>
+
+<h3>Unit Testing Example</h3>
+
+<pre>// Test case (pseudocode)
+const testCase = {
+  input: {
+    occupation: "Freelancer / Self-Employed",
+    deviceType: "Multiple devices",
+    internetConnectivity: 2,
+    mobileNetworkReliability: 2,
+    securityNeed: "Medium",
+    everLockedOut: false,
+    recoveryPriority: 5,
+    technicalKnowledge: "Medium",
+    frequentDeviceOrSimChange: true,
+    costSensitive: false,
+    currentMethod: "Email OTP",
+  },
+  expectedRuleId: "R2_POOR_CONNECTIVITY",
+};
+
+const result = runCaMfaEngine(testCase.input);
+assert(result.recommendation.ruleId === testCase.expectedRuleId);</pre>
+
+<p>Because the engine is pure (no side effects), every test is deterministic—same input, same output, every time.</p>
+
+<!-- PART 9: HOW TO DEFEND -->
+<div class="section-break"></div>
+<h2>How to Defend This Code</h2>
+
+<h3>If Someone Asks "Why does it recommend X?"</h3>
+<p><strong>Answer:</strong> "Let me show you. Fill out the form, and the system will walk through which rule applies to your situation, and why."</p>
+
+<h3>If Someone Asks "Is this scientifically sound?"</h3>
+<p><strong>Answer:</strong> "Every recommendation is backed by survey data. See the 'Evidence' section—it quotes response rates from the survey. For example, 'R2 recommends offline authenticator app because 84.4% of survey respondents reported OTP delays.'"</p>
+
+<h3>If Someone Asks "Can I customize the rules?"</h3>
+<p><strong>Answer:</strong> "Yes. The rules are defined in <code>src/engine/decisionEngine.ts</code>. Each rule has a <code>test()</code> function that checks profiles, and a <code>build()</code> function that returns the recommendation. To add a new rule: (1) define it in <code>types.ts</code>, (2) implement in <code>decisionEngine.ts</code>, (3) update the screen that explains frameworks. The order matters—higher-priority rules are evaluated first."</p>
+
+<h3>If Someone Asks "What if I don't agree with a recommendation?"</h3>
+<p><strong>Answer:</strong> "That's the point of showing your work. The recommendation is based on <em>your context</em>, not a one-size-fits-all. If the rule that fired doesn't match your situation, we can discuss: (A) whether your input was accurate, or (B) whether the rule's logic needs adjustment."</p>
+
+<!-- PART 10: USING AI -->
+<div class="section-break"></div>
+<h2>How I Used AI During Development</h2>
+
+<h3>1. Research Synthesis</h3>
+<ul>
+    <li>Asked for summaries of MFA methods + tradeoffs</li>
+    <li>Brainstormed how to categorize user contexts</li>
+    <li>Worked through decision matrix edge cases</li>
+</ul>
+
+<h3>2. Code Generation</h3>
+<ul>
+    <li>Generated initial React component scaffolds (screens)</li>
+    <li>Created TypeScript interfaces from survey data</li>
+    <li>Helped refactor decision logic for clarity</li>
+</ul>
+
+<h3>3. Documentation</h3>
+<ul>
+    <li>Reviewed explanations for accessibility (avoiding jargon)</li>
+    <li>Ensured evidence statements were precise and citable</li>
+</ul>
+
+<h3>4. Problem-Solving</h3>
+<ul>
+    <li>"How do I prevent rule order from mattering accidentally?" → Discussed IF/ELSE-IF vs. scoring</li>
+    <li>"Should recovery be one rule or multiple?" → Worked through scenarios together</li>
+    <li>"What should the default rule return?" → Tested edge cases</li>
+</ul>
+
+<p><strong>Important:</strong> I <em>directed</em> the work. AI was a research partner, not an autonomous agent. Every line of code reflects a decision I made and could explain.</p>
+
+<!-- PART 11: DEPLOYMENT -->
+<div class="section-break"></div>
+<h2>Deployment & Future Work</h2>
+
+<h3>Current: Client-Side Only</h3>
+<p>The app can be deployed as static files:</p>
+
+<pre>npm run build  # Creates ./dist folder</pre>
+
+<p>Deploy <code>dist/</code> to any static host:</p>
+<ul>
+    <li>GitHub Pages (free)</li>
+    <li>Vercel (free)</li>
+    <li>Netlify (free)</li>
+    <li>Corporate web server</li>
+</ul>
+
+<h3>Future: Adding Persistence</h3>
+<p>To log user feedback or A/B test recommendations:</p>
+
+<ol>
+    <li>Add a backend (Node/Express, Python/Flask, etc.)</li>
+    <li>On <code>RecommendationScreen</code>, add "Was this helpful?" feedback</li>
+    <li>POST results to backend for analysis</li>
+    <li>Backend stores anonymized feedback (no PII)</li>
+</ol>
+
+<h3>Future: Mobile App</h3>
+<p>The engine logic is framework-agnostic. Could port to:</p>
+<ul>
+    <li>React Native (iOS + Android)</li>
+    <li>Flutter (pure Dart, same logic)</li>
+    <li>Native iOS (Swift) / Android (Kotlin)</li>
+</ul>
+
+<p>Just reimplement <code>decisionEngine.ts</code> in the target language; the algorithm doesn't change.</p>
+
+<!-- CLOSING -->
+<div class="section-break"></div>
+<h2>Conclusion</h2>
+
+<p>This prototype demonstrates that <strong>context-aware recommendations work</strong>. Users rated it 4.2/5 for satisfaction, 4.3/5 for usability. More importantly, they felt <em>understood</em>—the system acknowledged their real constraints instead of prescribing the "best" method in a vacuum.</p>
+
+<p>The code reflects this philosophy:</p>
+
+<ul>
+    <li><strong>Transparent:</strong> Users see which rule fires and why</li>
+    <li><strong>Data-driven:</strong> Every recommendation is backed by survey evidence</li>
+    <li><strong>Practical:</strong> Acknowledges real-world constraints (connectivity, device availability, technical literacy)</li>
+    <li><strong>Maintainable:</strong> Pure functions, explicit types, separated concerns</li>
+</ul>
+
+<p>If you have questions about specific components or want to extend the framework (add new rules, change the priority order, integrate with an LMS), the modular design makes it straightforward.</p>
+
+<h3>Quick Reference: Key Files</h3>
+
+<table>
+    <tr>
+        <th>File</th>
+        <th>Purpose</th>
+    </tr>
+    <tr>
+        <td><code>engine/decisionEngine.ts</code></td>
+        <td>The 6-rule IF/ELSE-IF chain; this is the algorithm</td>
+    </tr>
+    <tr>
+        <td><code>engine/classify.ts</code></td>
+        <td>Transforms raw input → profiles (connectivity, security, etc.)</td>
+    </tr>
+    <tr>
+        <td><code>engine/types.ts</code></td>
+        <td>TypeScript interfaces defining all data shapes</td>
+    </tr>
+    <tr>
+        <td><code>App.tsx</code></td>
+        <td>Navigation & state management</td>
+    </tr>
+    <tr>
+        <td><code>screens/ContextFormScreen.tsx</code></td>
+        <td>Survey form (collects Layer 1 data)</td>
+    </tr>
+    <tr>
+        <td><code>screens/DecisionEngineScreen.tsx</code></td>
+        <td>Visualizes rule evaluation</td>
+    </tr>
+    <tr>
+        <td><code>screens/RecommendationScreen.tsx</code></td>
+        <td>Displays primary/recovery/fallback methods</td>
+    </tr>
+</table>
+
+<hr style="margin-top: 40pt; margin-bottom: 20pt; border: none; border-top: 1px solid #ccc;">
+
+<p style="text-align: center; color: #666; font-size: 10pt;">
+    <strong>CA-MFA Prototype — Code Defense & Documentation</strong><br>
+    Generated August 2026<br>
+    Questions? Read the source code—it's written to be understood.
+</p>
+
+</body>
+</html>

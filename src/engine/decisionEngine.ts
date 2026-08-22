@@ -2,11 +2,11 @@
  * CA-MFA Recommendation Algorithm
  *
  * This is a direct port of the pseudocode in Chapter Four, Section 4.10.9,
- * and the extended decision matrix in Table 4.30. The prototype is not an
+ * and the extended decision matrix in Table 1. The prototype is not an
  * independent design — per Section 4.10.10, it implements this framework's
  * decision logic unchanged; only the interface differs.
  *
- * Priority order (Table 4.29, derived from Table 4.18):
+ * Priority order (Table 4.29, derived from Table 1):
  *   1. Internet connectivity reliability   (68.8%)
  *   2. Device type and availability         (43.8%)
  *   3. Ease of account recovery / technical knowledge (tied, 28.1%)
@@ -40,7 +40,7 @@ const RULES: RuleDef[] = [
       fallbackMethod: "Email OTP (Hardware security key offered as a phishing-resistant upgrade path)",
       explanation:
         "You indicated a high security need for sensitive financial or business data. 46.9% of survey respondents most trust biometrics for this kind of data — far more than any other method — so it is recommended as primary, with a hardware key offered as an upgrade for anyone prepared to register one.",
-      evidence: "Table 4.20 — 46.9% trust biometrics vs 6.3% hardware key for sensitive data.",
+      evidence: "46.9% trust biometrics vs 6.3% hardware key for sensitive data.",
     }),
   },
   {
@@ -53,7 +53,7 @@ const RULES: RuleDef[] = [
       fallbackMethod: "SMS OTP (flagged as delay-prone)",
       explanation:
         "Your internet and mobile network reliability are both rated low. 84.4% of respondents report occasional delayed or undelivered OTPs, so an authenticator app — which generates codes offline — is recommended over SMS, even though SMS remains what most people pick out of habit (56.3%).",
-      evidence: "Table 4.12 — 84.4% report OTP delays; Table 4.19 — 56.3% still pick SMS OTP by habit.",
+      evidence: "84.4% report OTP delays; Table 4.19 — 56.3% still pick SMS OTP by habit.",
     }),
   },
   {
@@ -66,7 +66,7 @@ const RULES: RuleDef[] = [
       fallbackMethod: "Backup recovery codes",
       explanation:
         "You have previously been locked out of an account due to an MFA issue. 59.4% of respondents share this experience. Rather than adding the friction of a new method on top of an existing problem, the framework keeps your current method and strengthens recovery around it instead.",
-      evidence: "Table 4.13 — 59.4% have been locked out; Table 4.25 — 57.9% of those prefer email recovery.",
+      evidence: "59.4% have been locked out; Table 4.25 — 57.9% of those prefer email recovery.",
     }),
   },
   {
@@ -79,7 +79,7 @@ const RULES: RuleDef[] = [
       fallbackMethod: "Authenticator app",
       explanation:
         "You change devices or SIM cards frequently. SMS OTP is tied to a phone number and is excluded as a primary option, since SIM-related issues and device replacement together account for a meaningful share of reported MFA failures.",
-      evidence: "Table 4.14 & 4.22 — SIM-related issues and device replacement are recurring failure causes.",
+      evidence: "SIM-related issues and device replacement are recurring failure causes.",
     }),
   },
   {
@@ -92,7 +92,7 @@ const RULES: RuleDef[] = [
       fallbackMethod: "Email OTP",
       explanation:
         "You rated your technical familiarity with authentication tools as low. Biometrics is already the second most-used method in the survey (56.3%) and needs the least active setup, so it is recommended over methods that require configuring an external app.",
-      evidence: "Table 4.9 — biometrics is the 2nd most-used method (56.3%).",
+      evidence: "biometrics is the 2nd most-used method (56.3%).",
     }),
   },
   {
@@ -105,7 +105,7 @@ const RULES: RuleDef[] = [
       fallbackMethod: "SMS OTP",
       explanation:
         "None of your context factors dominate strongly enough to trigger a specialised rule. Email OTP was chosen by 56.3% of respondents as the method that best balances security and everyday convenience, so it is recommended as the balanced default.",
-      evidence: "Table 4.23 — Email OTP chosen by 56.3% for balance; Table 4.9 — 2nd most-used method overall (65.6%).",
+      evidence: "Email OTP chosen by 56.3% for balance; Table 4.9 — 2nd most-used method overall (65.6%).",
     }),
   },
 ];
