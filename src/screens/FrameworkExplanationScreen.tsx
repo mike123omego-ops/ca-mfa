@@ -30,7 +30,7 @@ export default function FrameworkExplanationScreen({ result, onRestart, onBack }
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
           The prototype is not an independent design — it implements the
-          CA-MFA Framework's six layers unchanged (Section 4.10.10). This
+          CA-MFA Framework's six layers unchanged. This
           trace shows your recommendation moving through every layer.
         </Typography>
 
@@ -65,7 +65,7 @@ export default function FrameworkExplanationScreen({ result, onRestart, onBack }
           <StageCard label="Layers 3–4 — Risk Assessment &amp; Decision Rule Triggered">
             <Typography variant="body2" sx={{ mt: 1 }}>
               <strong>{recommendation.ruleLabel}</strong> was the first rule in
-              the priority-ordered chain (Table 4.29) whose condition your
+              the priority-ordered chain whose condition your
               context satisfied.
             </Typography>
           </StageCard>

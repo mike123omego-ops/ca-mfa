@@ -1,9 +1,5 @@
 import type { ContextProfiles, UserContext } from "./types";
 
-// Layer 2 — Context Classification
-// Ports Section 4.10.4: connectivity/security/recovery/device/user profiles
-// derived from raw survey-style inputs, using the same tiering as
-// Table 4.10 / 4.11 (connectivity) and Table 4.13 (recovery/lockout).
 
 export function classifyContext(context: UserContext): ContextProfiles {
   const connectivityScore = Math.min(

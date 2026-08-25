@@ -6,7 +6,7 @@
  * independent design — per Section 4.10.10, it implements this framework's
  * decision logic unchanged; only the interface differs.
  *
- * Priority order (Table 4.29, derived from Table 1):
+ * Priority order:
  *   1. Internet connectivity reliability   (68.8%)
  *   2. Device type and availability         (43.8%)
  *   3. Ease of account recovery / technical knowledge (tied, 28.1%)

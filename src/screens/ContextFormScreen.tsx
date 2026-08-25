@@ -49,7 +49,7 @@ export default function ContextFormScreen({ context, onChange, onSubmit, onBack 
           Tell us about your context
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-          These questions mirror Layer 1 of the CA-MFA Framework (Table 4.28)
+          These questions mirror Layer 1 of the CA-MFA Framework
           — the same variables the survey instrument collected in Chapter
           Three.
         </Typography>
@@ -191,7 +191,7 @@ export default function ContextFormScreen({ context, onChange, onSubmit, onBack 
 
           <Divider sx={{ my: 2 }} />
 
-          <Field n={10} title="Is cost a major concern when choosing an MFA method?" sourceHint="Collected per the algorithm's input list (Section 4.10.9) — the lowest-ranked factor (6.3%) and not yet an active branch in the rule set">
+          <Field n={10} title="Is cost a major concern when choosing an MFA method?" sourceHint="Collected per the algorithm's input list - the lowest-ranked factor (6.3%) and not yet an active branch in the rule set">
             <FormControlLabel
               control={
                 <Switch
