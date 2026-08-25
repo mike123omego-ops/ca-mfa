@@ -27,7 +27,7 @@ const LAYERS = [
   {
     n: 4,
     title: "Decision Engine",
-    body: "Applies a fixed, priority-ordered set of rules (Table 4.29) so that when context factors conflict, the engine has a principled basis for choosing which one wins.",
+    body: "Applies a fixed, priority-ordered set of rules so that when context factors conflict, the engine has a principled basis for choosing which one wins.",
   },
   {
     n: 5,
@@ -53,7 +53,7 @@ export default function FrameworkModal({ open, onClose }: { open: boolean; onClo
       <DialogContent dividers>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
           The prototype is not an independent design; it implements this
-          six-layer architecture unchanged (Chapter Four, Section 4.10.2).
+          six-layer architecture unchanged.
           Each layer narrows the decision space until a single, explained
           recommendation remains.
         </Typography>

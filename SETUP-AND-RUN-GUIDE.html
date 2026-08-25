@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CA-MFA Setup, Run & Demo Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.8;
+            color: #333;
+            background: #f8f9fa;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32pt;
+            margin-bottom: 10pt;
+        }
+
+        .header p {
+            font-size: 14pt;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        h2 {
+            color: #1e40af;
+            font-size: 22pt;
+            margin-top: 30pt;
+            margin-bottom: 15pt;
+            border-bottom: 3px solid #2563eb;
+            padding-bottom: 10pt;
+            page-break-after: avoid;
+        }
+
+        h3 {
+            color: #2563eb;
+            font-size: 16pt;
+            margin-top: 20pt;
+            margin-bottom: 12pt;
+        }
+
+        p {
+            margin-bottom: 12pt;
+            text-align: justify;
+        }
+
+        .step {
+            background: #f0f4f8;
+            border-left: 4px solid #2563eb;
+            padding: 15pt;
+            margin: 15pt 0;
+            border-radius: 4pt;
+        }
+
+        .step-number {
+            background: #2563eb;
+            color: white;
+            width: 32pt;
+            height: 32pt;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 10pt;
+            vertical-align: middle;
+        }
+
+        .step h4 {
+            display: inline;
+            color: #1e40af;
+            font-size: 14pt;
+        }
+
+        .command {
+            background: #1e293b;
+            color: #4ade80;
+            padding: 12pt;
+            border-radius: 4pt;
+            font-family: 'Courier New', monospace;
+            margin: 12pt 0;
+            overflow-x: auto;
+            font-size: 11pt;
+        }
+
+        .note {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 12pt;
+            margin: 12pt 0;
+            border-radius: 4pt;
+        }
+
+        .success {
+            background: #d1fae5;
+            border-left: 4px solid #10b981;
+            padding: 12pt;
+            margin: 12pt 0;
+            border-radius: 4pt;
+        }
+
+        .screenshot {
+            background: #f5f5f5;
+            border: 2px solid #ddd;
+            padding: 20pt;
+            margin: 20pt 0;
+            border-radius: 4pt;
+            font-family: Arial, sans-serif;
+            font-size: 11pt;
+        }
+
+        .browser-mock {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4pt;
+            overflow: hidden;
+            margin: 15pt 0;
+        }
+
+        .browser-header {
+            background: #f5f5f5;
+            padding: 8pt 12pt;
+            border-bottom: 1px solid #ddd;
+            font-size: 10pt;
+            color: #666;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .browser-content {
+            padding: 30pt;
+            min-height: 400pt;
+        }
+
+        .button {
+            background: #2563eb;
+            color: white;
+            padding: 8pt 16pt;
+            border: none;
+            border-radius: 4pt;
+            cursor: pointer;
+            font-size: 11pt;
+            margin: 4pt 4pt 4pt 0;
+            font-weight: 500;
+        }
+
+        .button:hover {
+            background: #1e40af;
+        }
+
+        .button-secondary {
+            background: #e5e7eb;
+            color: #333;
+        }
+
+        .button-secondary:hover {
+            background: #d1d5db;
+        }
+
+        .form-group {
+            margin: 15pt 0;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6pt;
+            color: #1e40af;
+            font-size: 11pt;
+        }
+
+        .form-hint {
+            font-size: 9pt;
+            color: #666;
+            margin-bottom: 6pt;
+            font-style: italic;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 8pt;
+            border: 1px solid #ccc;
+            border-radius: 4pt;
+            font-size: 11pt;
+            font-family: Arial, sans-serif;
+        }
+
+        .slider-container {
+            margin: 10pt 0;
+        }
+
+        .slider {
+            width: 100%;
+            height: 6pt;
+            border-radius: 3pt;
+            background: #e5e7eb;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16pt;
+            height: 16pt;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+        }
+
+        .slider::-moz-range-thumb {
+            width: 16pt;
+            height: 16pt;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            border: none;
+        }
+
+        .toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 8pt;
+            margin: 8pt 0;
+        }
+
+        .checkbox {
+            width: 18pt;
+            height: 18pt;
+            cursor: pointer;
+        }
+
+        .card {
+            border: 1px solid #e2e8f0;
+            border-radius: 8pt;
+            padding: 16pt;
+            margin: 15pt 0;
+            background: white;
+        }
+
+        .card-title {
+            font-weight: bold;
+            color: #1e40af;
+            margin-bottom: 8pt;
+            font-size: 12pt;
+        }
+
+        .divider {
+            border-top: 1px solid #e2e8f0;
+            margin: 10pt 0;
+        }
+
+        .result-row {
+            display: flex;
+            gap: 12pt;
+            margin: 12pt 0;
+        }
+
+        .result-icon {
+            font-size: 20pt;
+            flex-shrink: 0;
+        }
+
+        .result-content {
+            flex: 1;
+        }
+
+        .result-label {
+            font-size: 9pt;
+            color: #666;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .result-value {
+            font-weight: bold;
+            color: #333;
+            margin-top: 4pt;
+        }
+
+        .engine-step {
+            display: flex;
+            gap: 10pt;
+            align-items: center;
+            padding: 8pt;
+            margin: 8pt 0;
+            background: #1e293b;
+            color: white;
+            border-radius: 4pt;
+            font-size: 11pt;
+        }
+
+        .icon-check {
+            color: #4ade80;
+            font-weight: bold;
+            font-size: 14pt;
+        }
+
+        .icon-empty {
+            color: #64748b;
+            font-weight: bold;
+            font-size: 14pt;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6pt;
+            background: #1e293b;
+            border-radius: 3pt;
+            overflow: hidden;
+            margin: 12pt 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #2563eb;
+            width: 50%;
+            transition: width 0.3s;
+        }
+
+        .explanation-box {
+            background: #eff6ff;
+            border-left: 4px solid #0284c7;
+            padding: 12pt;
+            margin: 12pt 0;
+            border-radius: 4pt;
+        }
+
+        .explanation-box strong {
+            color: #0c4a6e;
+        }
+
+        .toc {
+            background: #f0f4f8;
+            padding: 20pt;
+            margin: 20pt 0;
+            border-radius: 8pt;
+            border-left: 4px solid #2563eb;
+        }
+
+        .toc h3 {
+            margin-top: 0;
+        }
+
+        .toc ul {
+            margin-left: 20pt;
+        }
+
+        .toc li {
+            margin: 6pt 0;
+        }
+
+        ul, ol {
+            margin-left: 20pt;
+            margin-bottom: 12pt;
+        }
+
+        li {
+            margin-bottom: 6pt;
+        }
+
+        .inline-code {
+            background: #f0f0f0;
+            padding: 2pt 6pt;
+            border-radius: 3pt;
+            font-family: 'Courier New', monospace;
+            font-size: 10pt;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15pt 0;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+            padding: 10pt;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        td {
+            border: 1px solid #ddd;
+            padding: 10pt;
+        }
+
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .section-break {
+            page-break-before: always;
+            margin-top: 40pt;
+        }
+
+        footer {
+            background: #f0f4f8;
+            padding: 20pt;
+            text-align: center;
+            color: #666;
+            font-size: 10pt;
+            margin-top: 40pt;
+        }
+
+        @media print {
+            body {
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+            }
+            h2 {
+                page-break-after: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>🚀 CA-MFA Prototype</h1>
+        <p>Complete Setup, Run & Interactive Demo Guide</p>
+    </div>
+
+    <div class="content">
+
+<!-- ============ TABLE OF CONTENTS ============ -->
+<div class="toc">
+    <h3>📑 Quick Navigation</h3>
+    <ul>
+        <li><strong>Part 1:</strong> Opening the Project in VS Code</li>
+        <li><strong>Part 2:</strong> Installing Dependencies</li>
+        <li><strong>Part 3:</strong> Running the Application</li>
+        <li><strong>Part 4:</strong> Live Application Demo (Interactive Walkthrough)</li>
+        <li><strong>Part 5:</strong> Common Commands Reference</li>
+        <li><strong>Part 6:</strong> Troubleshooting</li>
+    </ul>
+</div>
+
+<!-- ============ PART 1 ============ -->
+<h2>PART 1: Opening the Project in VS Code</h2>
+
+<p>You'll open the CA-MFA Prototype folder in Visual Studio Code. Here's how:</p>
+
+<div class="step">
+    <span class="step-number">1</span>
+    <h4>Open VS Code</h4>
+</div>
+
+<p>If VS Code isn't already open:</p>
+<ul>
+    <li>Click the Windows Start button (bottom-left of your screen)</li>
+    <li>Type <span class="inline-code">VS Code</span></li>
+    <li>Click "Visual Studio Code" in the results</li>
+</ul>
+
+<p>Or use the keyboard shortcut: Press <span class="inline-code">Win</span> key, type "code", press Enter</p>
+
+<div class="step">
+    <span class="step-number">2</span>
+    <h4>Open the Project Folder</h4>
+</div>
+
+<p>Once VS Code opens, you'll see the Welcome screen. Click <strong>File</strong> in the top-left menu:</p>
+
+<div class="screenshot">
+File → Open Folder
+(or use keyboard shortcut: Ctrl+K, Ctrl+O)
+</div>
+
+<p>A file browser dialog will appear. Navigate to your project:</p>
+
+<div class="command">
+C:\Users\DELL\OneDrive\Documents\Sabipikin\Michael-Project\ca-mfa-prototype
+</div>
+
+<p>Click the folder named <span class="inline-code">ca-mfa-prototype</span> to select it, then click the blue <strong>"Select Folder"</strong> button.</p>
+
+<div class="success">
+✓ Success: VS Code opens the folder. You should see:
+<ul style="margin-top: 8pt;">
+    <li>Left sidebar: File explorer showing src/, public/, package.json, etc.</li>
+    <li>Main editor: Starts with a "Welcome" tab</li>
+    <li>Bottom: Terminal (you'll use this)</li>
+</ul>
+</div>
+
+<div class="step">
+    <span class="step-number">3</span>
+    <h4>Open a Terminal</h4>
+</div>
+
+<p>In VS Code, press <span class="inline-code">Ctrl+`</span> (that's Ctrl + backtick, the key above Tab).</p>
+
+<p>A terminal window appears at the bottom. You're now in the project folder. The terminal shows:</p>
+
+<div class="command">
+C:\Users\DELL\OneDrive\Documents\Sabipikin\Michael-Project\ca-mfa-prototype>
+</div>
+
+<p>This means you're in the right folder and ready to run commands.</p>
+
+<div class="note">
+<strong>Alternative:</strong> If Ctrl+` doesn't work, click <strong>View</strong> → <strong>Terminal</strong> in the menu.
+</div>
+
+<!-- ============ PART 2 ============ -->
+<h2 style="margin-top: 50pt;">PART 2: Installing Dependencies</h2>
+
+<p>The project needs libraries installed. This is a one-time setup.</p>
+
+<div class="step">
+    <span class="step-number">1</span>
+    <h4>Run npm install</h4>
+</div>
+
+<p>In the terminal (at the bottom of VS Code), type this command and press Enter:</p>
+
+<div class="command">
+npm install
+</div>
+
+<p>You'll see output like:</p>
+
+<div class="screenshot">
+added 300 packages in 45s
+</div>
+
+<p>This downloads React, TypeScript, Material-UI, Vite, and other libraries into a <span class="inline-code">node_modules</span> folder.</p>
+
+<div class="note">
+<strong>First time?</strong> This takes 30-60 seconds. Subsequent installs are faster (npm caches packages).
+<br>
+<strong>See an error?</strong> Make sure:
+<ul style="margin-top: 8pt;">
+    <li>Node.js is installed (check with: <span class="inline-code">node --version</span>)</li>
+    <li>You're in the correct folder (check left sidebar for src/ folder)</li>
+    <li>You have internet connection</li>
+</ul>
+</div>
+
+<div class="success">
+✓ Success: You see "added X packages" message. Dependencies are installed.
+</div>
+
+<!-- ============ PART 3 ============ -->
+<h2 style="margin-top: 50pt;">PART 3: Running the Application</h2>
+
+<div class="step">
+    <span class="step-number">1</span>
+    <h4>Start the Development Server</h4>
+</div>
+
+<p>In the same terminal, type:</p>
+
+<div class="command">
+npm run dev
+</div>
+
+<p>You'll see output like:</p>
+
+<div class="screenshot">
+VITE v8.1.1  ready in 123 ms
+
+➜  Local:   http://localhost:5173/
+➜  press h + enter to show help
+</div>
+
+<div class="step">
+    <span class="step-number">2</span>
+    <h4>Open in Browser</h4>
+</div>
+
+<p>Click the link <span class="inline-code">http://localhost:5173/</span> (you can Ctrl+Click it), or:</p>
+
+<ol>
+    <li>Open your web browser (Chrome, Edge, Firefox, Safari)</li>
+    <li>Go to: <span class="inline-code">http://localhost:5173</span></li>
+</ol>
+
+<div class="success">
+✓ Success: The application loads in your browser.
+<br>
+You see the Welcome Screen. Ready to demo!
+</div>
+
+<div class="note">
+<strong>Keep the terminal running.</strong> When you save a file in VS Code, the browser automatically refreshes (Hot Module Reloading). If you close the terminal, the dev server stops.
+</div>
+
+<!-- ============ PART 4 ============ -->
+<div class="section-break"></div>
+<h2>PART 4: Live Application Demo (Interactive Walkthrough)</h2>
+
+<p>Here's what you see when the app loads. Click through each screen:</p>
+
+<!-- ============ SCREEN 1: WELCOME ============ -->
+<h3>🎯 Screen 1: Welcome Screen</h3>
+
+<p><strong>What You See:</strong></p>
+
+<div class="browser-mock">
+    <div class="browser-header">
+        http://localhost:5173 — CA-MFA Prototype
+    </div>
+    <div class="browser-content" style="background: linear-gradient(135deg, #f1f5f9 0%, #e0e7ff 100%);">
+        <div style="text-align: center; padding: 40pt;">
+            <div style="font-size: 32pt; font-weight: bold; color: #1e40af; margin-bottom: 15pt;">
+                🛡️ Context-Aware MFA Recommendations
+            </div>
+
+            <div style="max-width: 500pt; margin: 0 auto; text-align: left; background: white; padding: 20pt; border-radius: 8pt; box-shadow: 0 2pt 8pt rgba(0,0,0,0.1);">
+                <p style="margin-bottom: 12pt; font-size: 12pt; line-height: 1.6;">
+                    Choosing an appropriate multi-factor authentication method is complex. Users must balance security needs, device capabilities, connectivity constraints, and personal preferences.
+                </p>
+
+                <p style="margin-bottom: 12pt; font-size: 12pt; line-height: 1.6;">
+                    This prototype uses a context-aware decision engine to recommend optimal MFA strategies tailored to individual circumstances.
+                </p>
+
+                <div style="background: #eff6ff; border-left: 4pt solid #0284c7; padding: 12pt; margin: 12pt 0; border-radius: 4pt;">
+                    <strong style="color: #0c4a6e;">Key Insight:</strong> One-size-fits-all MFA recommendations fail to account for real-world constraints. A hardware security key is ideal for a tech-savvy professional with stable internet, but impractical for a mobile-first user in a low-connectivity area.
+                </div>
+
+                <p style="margin-bottom: 20pt; font-size: 11pt; color: #666; font-style: italic;">
+                    By providing your context, you'll receive a personalized recommendation backed by research.
+                </p>
+
+                <button class="button" style="width: 100%; padding: 12pt; font-size: 13pt; font-weight: bold;">
+                    ▶ Start Assessment
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<p><strong>What Happens:</strong></p>
+<ul>
+    <li>Read the intro text (explains the problem and solution)</li>
+    <li>Click <strong>"Start Assessment"</strong> button</li>
+    <li>Navigate to the form screen</li>
+</ul>
+
+<!-- ============ SCREEN 2: FORM ============ -->
+<h3>📋 Screen 2: Context Form</h3>
+
+<p><strong>What You See:</strong></p>
+
+<div class="browser-mock">
+    <div class="browser-header">
+        http://localhost:5173 — CA-MFA Prototype
+    </div>
+    <div class="browser-content" style="background: #f1f5f9;">
+        <div style="max-width: 500pt;">
+            <div style="font-size: 20pt; font-weight: bold; color: #1e40af; margin-bottom: 8pt;">
+                Tell us about your context
+            </div>
+
+            <p style="font-size: 11pt; color: #666; margin-bottom: 20pt;">
+                These questions mirror Layer 1 of the CA-MFA Framework (Table 4.28) — the same variables the survey instrument collected in Chapter Three.
+            </p>
+
+            <div style="background: white; padding: 20pt; border: 1pt solid #e2e8f0; border-radius: 8pt;">
+
+                <!-- Field 1 -->
+                <div class="form-group">
+                    <div class="form-label">1. Occupation</div>
+                    <div class="form-hint">Layer 1 — Section A of the survey</div>
+                    <select class="form-select">
+                        <option>Student</option>
+                        <option>Freelancer / Self-Employed</option>
+                        <option>Private Sector Employee</option>
+                        <option>Business Owner / Entrepreneur</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <!-- Field 2 -->
+                <div class="form-group">
+                    <div class="form-label">2. Primary device</div>
+                    <div class="form-hint">Layer 1 — Section B of the survey</div>
+                    <select class="form-select">
+                        <option>Android Smartphone</option>
+                        <option>iPhone / iOS Device</option>
+                        <option selected>Windows Laptop or Desktop</option>
+                        <option>Multiple devices</option>
+                    </select>
+                </div>
+
+                <div class="toggle">
+                    <input type="checkbox" class="checkbox">
+                    <label>I change devices or SIM cards frequently</label>
+                </div>
+
+                <!-- Field 3 -->
+                <div class="form-group" style="margin-top: 20pt;">
+                    <div class="form-label">3. Internet connection reliability</div>
+                    <div class="form-hint">Layer 1 — Section D (1 = Very Poor, 5 = Excellent)</div>
+                    <div class="slider-container">
+                        <input type="range" min="1" max="5" value="4" class="slider">
+                        <div style="text-align: center; margin-top: 6pt; font-size: 10pt; color: #666;">
+                            Value: <strong>4</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Field 4 -->
+                <div class="form-group">
+                    <div class="form-label">4. Mobile network reliability for receiving OTPs</div>
+                    <div class="form-hint">Layer 1 — Section D (1 = Very Poor, 5 = Excellent)</div>
+                    <div class="slider-container">
+                        <input type="range" min="1" max="5" value="4" class="slider">
+                        <div style="text-align: center; margin-top: 6pt; font-size: 10pt; color: #666;">
+                            Value: <strong>4</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Field 5 -->
+                <div class="form-group">
+                    <div class="form-label">5. Have you ever been locked out of an account due to an MFA issue?</div>
+                    <div class="form-hint">Layer 1 — Section D</div>
+                    <div class="toggle">
+                        <button class="button" style="padding: 6pt 12pt;">Yes</button>
+                        <button class="button button-secondary" style="padding: 6pt 12pt;">No</button>
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <!-- More fields continue... -->
+                <p style="font-size: 10pt; color: #999; margin-top: 15pt; text-align: center;">
+                    [Fields 6-10 continue in the same pattern...]
+                </p>
+
+            </div>
+
+            <!-- Buttons -->
+            <div style="display: flex; gap: 12pt; margin-top: 20pt;">
+                <button class="button button-secondary">Back</button>
+                <button class="button" style="flex: 1;">Run Decision Engine</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<p><strong>What You Do:</strong></p>
+<ul>
+    <li>Fill out the 10 questions about your context</li>
+    <li>Use dropdowns, sliders, and toggle buttons to answer</li>
+    <li>Each field explains what's being asked and where it comes from (the research)</li>
+    <li>Click <strong>"Run Decision Engine"</strong> when done</li>
+</ul>
+
+<div class="note">
+<strong>Try this scenario:</strong> Select these values to see how the algorithm changes:
+<ul style="margin-top: 8pt;">
+    <li>Occupation: "Freelancer / Self-Employed"</li>
+    <li>Internet Connectivity: 2/5 (Poor)</li>
+    <li>Mobile Network: 2/5 (Poor)</li>
+    <li>Frequent Device Changes: <strong>checked</strong></li>
+</ul>
+</div>
+
+<!-- ============ SCREEN 3: ENGINE ============ -->
+<h3>⚙️ Screen 3: Decision Engine Visualization</h3>
+
+<p><strong>What You See:</strong> The engine evaluates the 6 decision rules in real-time.</p>
+
+<div class="browser-mock">
+    <div class="browser-header">
+        http://localhost:5173 — CA-MFA Prototype
+    </div>
+    <div class="browser-content" style="background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+
+        <div style="font-size: 16pt; font-weight: bold; margin-bottom: 8pt;">
+            Evaluating your context…
+        </div>
+
+        <p style="color: #94a3b8; margin-bottom: 20pt; font-size: 11pt;">
+            Applying the CA-MFA decision engine (Section 4.10.6) in priority order
+        </p>
+
+        <div style="width: 420pt; max-width: 90vw;">
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 33%;"></div>
+            </div>
+
+            <!-- Engine Steps -->
+            <div class="engine-step">
+                <span class="icon-check">✓</span>
+                <div>
+                    <strong>Step 2 — Security need = High</strong><br>
+                    <span style="color: #94a3b8; font-size: 10pt;">condition not met, checking next rule</span>
+                </div>
+            </div>
+
+            <div class="engine-step">
+                <span class="icon-check">✓</span>
+                <div>
+                    <strong style="color: #4ade80;">Step 3 — Connectivity = Poor — rule triggered</strong><br>
+                    <span style="color: #4ade80; font-size: 10pt;">Recommendation determined!</span>
+                </div>
+            </div>
+
+            <div class="engine-step" style="opacity: 0.5;">
+                <span class="icon-empty">◯</span>
+                <div>
+                    <strong>Step 4 — Recovery need = High</strong><br>
+                    <span style="color: #94a3b8; font-size: 10pt;">not evaluated (rule 2 already matched)</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<p><strong>What's Happening:</strong></p>
+<ul>
+    <li>The engine evaluates each rule in priority order</li>
+    <li>Rules that don't match get an empty circle (◯)</li>
+    <li>When a rule matches, it gets a green checkmark (✓)</li>
+    <li>The text says "rule triggered" for matches</li>
+    <li>Remaining rules aren't evaluated (stop at first match)</li>
+    <li>Progress bar fills as evaluation happens</li>
+</ul>
+
+<div class="explanation-box">
+    <strong>Why animate this?</strong> Users see the algorithm "thinking" step-by-step. This builds trust—they understand which rule was applied and why. It's not a black box.
+</div>
+
+<!-- ============ SCREEN 4: RECOMMENDATION ============ -->
+<h3>🎁 Screen 4: Your Recommendation</h3>
+
+<p><strong>What You See:</strong> The personalized recommendation based on your context.</p>
+
+<div class="browser-mock">
+    <div class="browser-header">
+        http://localhost:5173 — CA-MFA Prototype
+    </div>
+    <div class="browser-content" style="background: #f1f5f9;">
+        <div style="max-width: 500pt;">
+
+            <div style="display: inline-block; background: #d1fae5; color: #047857; padding: 4pt 8pt; border-radius: 20pt; font-size: 10pt; font-weight: bold; margin-bottom: 15pt;">
+                ✓ Recommendation ready
+            </div>
+
+            <div style="font-size: 20pt; font-weight: bold; color: #1e40af; margin-bottom: 20pt;">
+                Your CA-MFA Recommendation
+            </div>
+
+            <!-- Recommendation Card -->
+            <div class="card">
+                <div class="result-row">
+                    <div class="result-icon">👤</div>
+                    <div class="result-content">
+                        <div class="result-label">Primary Method</div>
+                        <div class="result-value">Offline-capable authenticator app</div>
+                    </div>
+                </div>
+                <div class="divider"></div>
+                <div class="result-row">
+                    <div class="result-icon">🔄</div>
+                    <div class="result-content">
+                        <div class="result-label">Recovery Method</div>
+                        <div class="result-value">Backup recovery codes</div>
+                    </div>
+                </div>
+                <div class="divider"></div>
+                <div class="result-row">
+                    <div class="result-icon">↔️</div>
+                    <div class="result-content">
+                        <div class="result-label">Fallback Method</div>
+                        <div class="result-value">SMS OTP (flagged as delay-prone)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Explanation -->
+            <div class="explanation-box">
+                <div style="margin-bottom: 8pt;">
+                    <span style="color: #0284c7;">ℹ️</span> <strong>Why this recommendation?</strong>
+                </div>
+                <p style="margin-bottom: 10pt; font-size: 11pt;">
+                    Your internet and mobile network reliability are both rated low. 84.4% of respondents report occasional delayed or undelivered OTPs, so an authenticator app—which generates codes offline—is recommended over SMS, even though SMS remains what most people pick out of habit (56.3%).
+                </p>
+                <p style="font-size: 10pt; color: #666;">
+                    <strong>Evidence:</strong> 84.4% report OTP delays; Table 4.19 — 56.3% still pick SMS OTP by habit.
+                </p>
+            </div>
+
+            <!-- Buttons -->
+            <div style="display: flex; gap: 10pt; margin-top: 20pt;">
+                <button class="button button-secondary">Start Over</button>
+                <button class="button">See How This Was Decided</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<p><strong>What You See:</strong></p>
+<ul>
+    <li><strong>Primary Method:</strong> The recommendation (best fit for your context)</li>
+    <li><strong>Recovery Method:</strong> Backup if primary fails</li>
+    <li><strong>Fallback Method:</strong> Last resort</li>
+    <li><strong>Explanation:</strong> Why this applies to YOU (personalized)</li>
+    <li><strong>Evidence:</strong> Survey data backing the recommendation</li>
+</ul>
+
+<div class="note">
+<strong>Notice the evidence?</strong> It's not just "use this method". It's "84.4% of respondents report delays, so we recommend offline capability". Backed by data.
+</div>
+
+<!-- ============ SCREEN 5: FRAMEWORK ============ -->
+<h3>📚 Screen 5: Framework Explanation (Optional Deep Dive)</h3>
+
+<p><strong>If you click "See How This Was Decided":</strong> You go to the framework explanation screen where you learn about all 6 decision rules.</p>
+
+<div class="browser-mock">
+    <div class="browser-header">
+        http://localhost:5173 — CA-MFA Prototype
+    </div>
+    <div class="browser-content" style="background: #f1f5f9;">
+        <div style="max-width: 600pt;">
+
+            <div style="font-size: 20pt; font-weight: bold; color: #1e40af; margin-bottom: 20pt;">
+                How Your Recommendation Was Decided
+            </div>
+
+            <!-- The 6 Rules Table -->
+            <div style="margin-bottom: 20pt;">
+                <div style="font-weight: bold; color: #1e40af; margin-bottom: 10pt;">Your Context Classification</div>
+                <table style="font-size: 10pt;">
+                    <tr>
+                        <th>Factor</th>
+                        <th>Your Profile</th>
+                    </tr>
+                    <tr>
+                        <td>Connectivity</td>
+                        <td><strong style="color: #dc2626;">Low</strong> (2/5 internet + 2/5 mobile)</td>
+                    </tr>
+                    <tr>
+                        <td>Security</td>
+                        <td><strong>Medium</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Recovery</td>
+                        <td><strong>Moderate</strong> (priority 5/5)</td>
+                    </tr>
+                    <tr>
+                        <td>Device Changes</td>
+                        <td><strong>Frequent</strong></td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- The Rules -->
+            <div style="margin-bottom: 20pt;">
+                <div style="font-weight: bold; color: #1e40af; margin-bottom: 10pt;">Decision Rules (in priority order)</div>
+
+                <div class="card">
+                    <div style="font-weight: bold; color: #1e40af; margin-bottom: 6pt;">R1: High Security</div>
+                    <p style="font-size: 10pt; margin-bottom: 6pt;">
+                        <strong>Condition:</strong> Security need = High<br>
+                        <strong>Your situation:</strong> Medium (doesn't match)<br>
+                        <strong>Recommendation:</strong> Biometric authentication or hardware key
+                    </p>
+                </div>
+
+                <div class="card" style="background: #dcfce7;">
+                    <div style="font-weight: bold; color: #15803d; margin-bottom: 6pt;">✓ R2: Poor Connectivity (APPLIED TO YOU)</div>
+                    <p style="font-size: 10pt; margin-bottom: 6pt;">
+                        <strong>Condition:</strong> Connectivity ≤ 2/5<br>
+                        <strong>Your situation:</strong> Low (Min(2,2)) ✓ MATCHES<br>
+                        <strong>Recommendation:</strong> Offline-capable authenticator app
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div style="font-weight: bold; color: #1e40af; margin-bottom: 6pt;">R3, R4, R5, R6</div>
+                    <p style="font-size: 10pt; margin-bottom: 6pt;">
+                        <strong>Status:</strong> Not evaluated (R2 already matched)<br>
+                        (Algorithm stops at first match to ensure explainability)
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<p><strong>What You Learn:</strong></p>
+<ul>
+    <li>All 6 rules and how they work</li>
+    <li>How your context was classified</li>
+    <li>Why your rule matched (and others didn't)</li>
+    <li>The research backing each rule</li>
+</ul>
+
+<!-- ============ PART 5 ============ -->
+<h2 style="margin-top: 50pt;">PART 5: Common Commands Reference</h2>
+
+<p>While working on the project, you'll use these commands in the VS Code terminal:</p>
+
+<table>
+    <tr>
+        <th>Command</th>
+        <th>What It Does</th>
+        <th>When to Use</th>
+    </tr>
+    <tr>
+        <td><span class="inline-code">npm run dev</span></td>
+        <td>Start the dev server (hot reload)</td>
+        <td>Run this first. It starts the app at http://localhost:5173</td>
+    </tr>
+    <tr>
+        <td><span class="inline-code">npm run build</span></td>
+        <td>Compile TypeScript, build for production</td>
+        <td>Before deploying. Also runs type checking.</td>
+    </tr>
+    <tr>
+        <td><span class="inline-code">npm run lint</span></td>
+        <td>Check code quality (Oxlint)</td>
+        <td>Before committing code. Catches errors and style issues.</td>
+    </tr>
+    <tr>
+        <td><span class="inline-code">npm run preview</span></td>
+        <td>Preview the production build locally</td>
+        <td>After building. Lets you see what users will see.</td>
+    </tr>
+    <tr>
+        <td><span class="inline-code">Ctrl+C</span></td>
+        <td>Stop the dev server</td>
+        <td>When you're done working. Stops the http://localhost:5173 server.</td>
+    </tr>
+</table>
+
+<h3>Example Workflow:</h3>
+
+<div class="command">
+# Terminal 1: Start the dev server
+npm run dev
+
+# [App runs at http://localhost:5173]
+# [Leave this running; hot reload works automatically]
+</div>
+
+<div class="command">
+# Terminal 2 (or Ctrl+C to stop, then):
+npm run lint
+
+# [Checks code quality]
+</div>
+
+<div class="command">
+# Before deploying:
+npm run build
+
+# [Creates optimized build in ./dist folder]
+</div>
+
+<!-- ============ PART 6 ============ -->
+<h2 style="margin-top: 50pt;">PART 6: Troubleshooting</h2>
+
+<h3>Problem: "npm: command not found"</h3>
+
+<div class="note">
+<strong>Cause:</strong> Node.js isn't installed or not in your PATH<br>
+<strong>Solution:</strong>
+<ol>
+    <li>Download Node.js from https://nodejs.org (LTS version)</li>
+    <li>Install it (accept all defaults)</li>
+    <li>Restart VS Code</li>
+    <li>Open terminal and try: <span class="inline-code">npm --version</span></li>
+</ol>
+</div>
+
+<h3>Problem: "Port 5173 already in use"</h3>
+
+<div class="note">
+<strong>Cause:</strong> Another dev server is running on the same port<br>
+<strong>Solution:</strong>
+<ol>
+    <li>Kill the old process: <span class="inline-code">lsof -i :5173</span> (Mac) or <span class="inline-code">netstat -ano | findstr :5173</span> (Windows)</li>
+    <li>Then: <span class="inline-code">taskkill /PID [number] /F</span> (Windows)</li>
+    <li>Or just use a different port: <span class="inline-code">npm run dev -- --port 3000</span></li>
+</ol>
+</div>
+
+<h3>Problem: "Cannot find module 'react'"</h3>
+
+<div class="note">
+<strong>Cause:</strong> Dependencies weren't installed<br>
+<strong>Solution:</strong>
+<ol>
+    <li>Run: <span class="inline-code">npm install</span></li>
+    <li>Wait for it to finish</li>
+    <li>Try <span class="inline-code">npm run dev</span> again</li>
+</ol>
+</div>
+
+<h3>Problem: "TypeScript errors in editor"</h3>
+
+<div class="note">
+<strong>Cause:</strong> Type definitions haven't loaded<br>
+<strong>Solution:</strong>
+<ol>
+    <li>Restart VS Code: Ctrl+Shift+P → "Developer: Reload Window"</li>
+    <li>Or wait 10 seconds for TypeScript to initialize</li>
+    <li>Check bottom-right for a TypeScript version indicator</li>
+</ol>
+</div>
+
+<h3>Problem: "Site looks broken / styles missing"</h3>
+
+<div class="note">
+<strong>Cause:</strong> CSS didn't load<br>
+<strong>Solution:</strong>
+<ol>
+    <li>Hard refresh browser: <span class="inline-code">Ctrl+Shift+R</span> (or Cmd+Shift+R on Mac)</li>
+    <li>Open DevTools (F12) and check Console for errors</li>
+    <li>Restart dev server: Ctrl+C in terminal, then <span class="inline-code">npm run dev</span></li>
+</ol>
+</div>
+
+<h3>Problem: "Can't navigate between screens"</h3>
+
+<div class="note">
+<strong>Cause:</strong> Form validation is failing<br>
+<strong>Solution:</strong>
+<ol>
+    <li>Make sure all form fields have values (dropdowns, sliders, toggles)</li>
+    <li>Can't click "Get Recommendation" if form is incomplete</li>
+    <li>Check browser console (F12) for error messages</li>
+</ol>
+</div>
+
+<!-- ============ QUICK CHECKLIST ============ -->
+<h2 style="margin-top: 50pt;">🎯 Quick Start Checklist</h2>
+
+<div style="background: #f0f4f8; padding: 20pt; border-radius: 8pt;">
+    <p style="margin-bottom: 15pt;"><strong>Before you start, make sure:</strong></p>
+
+    <div style="display: grid; gap: 10pt;">
+        <div style="display: flex; gap: 10pt;">
+            <input type="checkbox" checked disabled style="width: 18pt; height: 18pt; flex-shrink: 0;">
+            <span>Node.js is installed (<span class="inline-code">node --version</span> shows v18+)</span>
+        </div>
+        <div style="display: flex; gap: 10pt;">
+            <input type="checkbox" disabled style="width: 18pt; height: 18pt; flex-shrink: 0;">
+            <span>VS Code is open with ca-mfa-prototype folder</span>
+        </div>
+        <div style="display: flex; gap: 10pt;">
+            <input type="checkbox" disabled style="width: 18pt; height: 18pt; flex-shrink: 0;">
+            <span>Terminal is open (Ctrl+`)</span>
+        </div>
+        <div style="display: flex; gap: 10pt;">
+            <input type="checkbox" disabled style="width: 18pt; height: 18pt; flex-shrink: 0;">
+            <span>Dependencies installed (<span class="inline-code">npm install</span> completed)</span>
+        </div>
+        <div style="display: flex; gap: 10pt;">
+            <input type="checkbox" disabled style="width: 18pt; height: 18pt; flex-shrink: 0;">
+            <span>Dev server running (<span class="inline-code">npm run dev</span> shows localhost:5173)</span>
+        </div>
+        <div style="display: flex; gap: 10pt;">
+            <input type="checkbox" disabled style="width: 18pt; height: 18pt; flex-shrink: 0;">
+            <span>Browser loaded at http://localhost:5173</span>
+        </div>
+    </div>
+
+    <p style="margin-top: 20pt; font-size: 12pt;"><strong>✓ All checked? You're ready to demo!</strong></p>
+</div>
+
+<!-- ============ NEXT STEPS ============ -->
+<h2 style="margin-top: 50pt;">Next Steps</h2>
+
+<ul>
+    <li><strong>To understand the code:</strong> Read CODE-DEEP-DIVE.html for line-by-line explanations</li>
+    <li><strong>To explain to others:</strong> Use CA-MFA-PROTOTYPE-CODE-DEFENSE.html as your talking points</li>
+    <li><strong>To edit the code:</strong> Open src/ folder in VS Code and start editing. Browser auto-refreshes.</li>
+    <li><strong>To deploy:</strong> Run <span class="inline-code">npm run build</span>, then upload the <span class="inline-code">dist/</span> folder to hosting (Vercel, Netlify, GitHub Pages)</li>
+</ul>
+
+    </div>
+
+    <footer>
+        <strong>CA-MFA Prototype — Setup & Run Guide</strong><br>
+        Complete instructions for opening, running, and demoing the application<br>
+        August 2026
+    </footer>
+
+</div>
+
+</body>
+</html>

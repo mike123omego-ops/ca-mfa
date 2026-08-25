@@ -53,7 +53,7 @@ const RULES: RuleDef[] = [
       fallbackMethod: "SMS OTP (flagged as delay-prone)",
       explanation:
         "Your internet and mobile network reliability are both rated low. 84.4% of respondents report occasional delayed or undelivered OTPs, so an authenticator app — which generates codes offline — is recommended over SMS, even though SMS remains what most people pick out of habit (56.3%).",
-      evidence: "84.4% report OTP delays; Table 4.19 — 56.3% still pick SMS OTP by habit.",
+      evidence: "84.4% report OTP delays; 56.3% still pick SMS OTP by habit.",
     }),
   },
   {
@@ -66,7 +66,7 @@ const RULES: RuleDef[] = [
       fallbackMethod: "Backup recovery codes",
       explanation:
         "You have previously been locked out of an account due to an MFA issue. 59.4% of respondents share this experience. Rather than adding the friction of a new method on top of an existing problem, the framework keeps your current method and strengthens recovery around it instead.",
-      evidence: "59.4% have been locked out; Table 4.25 — 57.9% of those prefer email recovery.",
+      evidence: "59.4% have been locked out; 57.9% of those prefer email recovery.",
     }),
   },
   {
@@ -105,7 +105,7 @@ const RULES: RuleDef[] = [
       fallbackMethod: "SMS OTP",
       explanation:
         "None of your context factors dominate strongly enough to trigger a specialised rule. Email OTP was chosen by 56.3% of respondents as the method that best balances security and everyday convenience, so it is recommended as the balanced default.",
-      evidence: "Email OTP chosen by 56.3% for balance; Table 4.9 — 2nd most-used method overall (65.6%).",
+      evidence: "Email OTP chosen by 56.3% for balance; 2nd most-used method overall (65.6%).",
     }),
   },
 ];

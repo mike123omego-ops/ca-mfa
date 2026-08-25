@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CA-MFA Prototype — Complete Code Deep Dive</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+            line-height: 1.7;
+            color: #333;
+            background: white;
+            padding: 40px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 32pt;
+            font-weight: bold;
+            margin-top: 0;
+            margin-bottom: 12pt;
+            color: #2563eb;
+        }
+
+        h2 {
+            font-size: 20pt;
+            font-weight: bold;
+            margin-top: 24pt;
+            margin-bottom: 12pt;
+            color: #1e40af;
+            border-bottom: 3px solid #2563eb;
+            padding-bottom: 8pt;
+            page-break-after: avoid;
+        }
+
+        h3 {
+            font-size: 15pt;
+            font-weight: bold;
+            margin-top: 16pt;
+            margin-bottom: 10pt;
+            color: #1e40af;
+            page-break-after: avoid;
+        }
+
+        h4 {
+            font-size: 12pt;
+            font-weight: bold;
+            margin-top: 12pt;
+            margin-bottom: 8pt;
+            color: #2563eb;
+        }
+
+        .code-block {
+            background: #f5f5f5;
+            border-left: 4px solid #2563eb;
+            padding: 12pt;
+            margin: 12pt 0;
+            font-family: 'Courier New', monospace;
+            font-size: 10pt;
+            line-height: 1.5;
+            overflow-x: auto;
+        }
+
+        .inline-code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 10pt;
+            border-radius: 3px;
+        }
+
+        .explanation {
+            background: #e8f4f8;
+            border-left: 4px solid #0284c7;
+            padding: 12pt;
+            margin: 12pt 0;
+        }
+
+        .explanation p {
+            margin: 0 0 8pt 0;
+        }
+
+        .explanation strong {
+            color: #0c4a6e;
+        }
+
+        .design-decision {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12pt;
+            margin: 12pt 0;
+        }
+
+        .design-decision p {
+            margin: 0 0 8pt 0;
+        }
+
+        .design-decision strong {
+            color: #856404;
+        }
+
+        p {
+            margin-bottom: 10pt;
+            text-align: justify;
+        }
+
+        ul, ol {
+            margin-left: 30pt;
+            margin-bottom: 10pt;
+        }
+
+        li {
+            margin-bottom: 6pt;
+        }
+
+        .line-by-line {
+            background: #f9f9f9;
+            padding: 12pt;
+            margin: 12pt 0;
+            border: 1px solid #e0e0e0;
+        }
+
+        .line-by-line .line {
+            margin-bottom: 8pt;
+            display: flex;
+            gap: 12pt;
+        }
+
+        .line-by-line .line-num {
+            background: #e8e8e8;
+            padding: 0 8pt;
+            font-family: 'Courier New', monospace;
+            font-size: 9pt;
+            color: #666;
+            min-width: 30pt;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .line-by-line .line-code {
+            font-family: 'Courier New', monospace;
+            font-size: 10pt;
+            color: #333;
+            flex: 1;
+            word-break: break-all;
+        }
+
+        .line-by-line .line-explain {
+            font-size: 9pt;
+            color: #666;
+            font-style: italic;
+            margin-top: 4pt;
+            margin-left: 42pt;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12pt 0;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+            padding: 10pt;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        td {
+            border: 1px solid #ddd;
+            padding: 10pt;
+        }
+
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .flow-diagram {
+            background: #f0f4f8;
+            border: 2px solid #2563eb;
+            padding: 16pt;
+            margin: 16pt 0;
+            border-radius: 4pt;
+            font-family: 'Courier New', monospace;
+            font-size: 9pt;
+        }
+
+        .section-break {
+            page-break-before: always;
+            margin-top: 40pt;
+        }
+
+        .toc {
+            background: #f0f4f8;
+            padding: 18pt;
+            margin: 18pt 0;
+            border-radius: 4pt;
+        }
+
+        .toc h3 {
+            margin-top: 0;
+        }
+
+        .toc ul {
+            margin-bottom: 0;
+        }
+
+        .metadata {
+            background: #f0f4f8;
+            padding: 12pt;
+            margin-bottom: 18pt;
+            border-left: 4px solid #2563eb;
+        }
+
+        .metadata p {
+            margin-bottom: 6pt;
+            text-align: left;
+        }
+
+        @media print {
+            body {
+                padding: 20px;
+            }
+            h2 {
+                page-break-after: avoid;
+            }
+            .code-block {
+                page-break-inside: avoid;
+            }
+            .explanation {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<h1>CA-MFA Prototype — Complete Code Deep Dive</h1>
+<h2 style="border: none; color: #666; font-size: 16pt; margin-top: 0;">Line-by-Line Explanation of Every Decision</h2>
+
+<div class="metadata">
+    <p><strong>Purpose:</strong> Comprehensive explanation of the entire codebase with every line, decision, and ideology explained</p>
+    <p><strong>Audience:</strong> Developers who want to understand not just WHAT the code does, but WHY each decision was made</p>
+    <p><strong>Date:</strong> August 2026</p>
+</div>
+
+<div class="toc">
+    <h3>Table of Contents</h3>
+    <ul>
+        <li>Part 1: Project Philosophy & Setup</li>
+        <li>Part 2: Engine Folder — The Core Algorithm</li>
+        <li>Part 3: App.tsx — The Router & State Manager</li>
+        <li>Part 4: Screens — The User Interface Layer</li>
+        <li>Part 5: Complete Data Flow Example</li>
+        <li>Part 6: Key Design Decisions & Tradeoffs</li>
+    </ul>
+</div>
+
+<!-- ============ PART 1 ============ -->
+<h2>PART 1: Project Philosophy & Setup</h2>
+
+<h3>The Core Philosophy</h3>
+
+<p>This project is built on three foundational principles:</p>
+
+<ol>
+    <li><strong>Separation of Concerns:</strong> Business logic (engine folder) is completely separate from UI (screens folder). The algorithm could run in Node.js, browser, mobile app—anywhere.</li>
+    <li><strong>Type Safety:</strong> Every value has a precise type. The TypeScript compiler catches bugs before runtime.</li>
+    <li><strong>Data-Driven Decisions:</strong> Every recommendation is backed by survey evidence. No opinion, only data.</li>
+</ol>
+
+<div class="design-decision">
+    <strong>Why Separate Engine from UI?</strong> This makes the system portable. If we need to integrate MFA recommendations into a mobile app, we reuse the engine logic unchanged. The UI is just a wrapper around pure logic.
+</div>
+
+<h3>Project Structure Explained</h3>
+
+<pre class="code-block">src/
+├── engine/
+│   ├── types.ts           ← Define all data structures
+│   ├── defaults.ts        ← Default form values & option lists
+│   ├── classify.ts        ← Transform inputs → profiles (Layer 2)
+│   └── decisionEngine.ts  ← The 6-rule IF/ELSE-IF chain (Layer 3)
+│
+├── screens/
+│   ├── WelcomeScreen.tsx
+│   ├── ContextFormScreen.tsx
+│   ├── DecisionEngineScreen.tsx
+│   ├── RecommendationScreen.tsx
+│   └── FrameworkExplanationScreen.tsx
+│
+├── components/
+│   ├── ShieldIllustration.tsx
+│   └── FrameworkModal.tsx
+│
+├── App.tsx                ← Main router & state
+├── main.tsx               ← React entry point
+└── index.css              ← Global styles</pre>
+
+<p><strong>Why this order?</strong> Low-level files (types) have no dependencies. Mid-level files (engine logic) depend only on types. High-level files (screens, App) depend on everything below. This creates a clean dependency graph.</p>
+
+<!-- ============ PART 2 ============ -->
+<div class="section-break"></div>
+<h2>PART 2: Engine Folder — The Core Algorithm</h2>
+
+<h3>2.1: engine/types.ts — Defining All Data Structures</h3>
+
+<p><strong>This is the foundation of everything.</strong> Types define the contract between components. If you change a type, TypeScript tells you everywhere that breaks.</p>
+
+<div class="code-block">
+// Line 1-9: Layer 1 Input — Raw data the form collects
+export type Occupation =
+  | "Student"
+  | "Freelancer / Self-Employed"
+  | "Private Sector Employee"
+  | "Business Owner / Entrepreneur"
+  | "Other";
+
+export type DeviceType =
+  | "Android Smartphone"
+  | "iPhone / iOS Device"
+  | "Windows Laptop or Desktop"
+  | "Multiple devices";
+
+export type Rating1to5 = 1 | 2 | 3 | 4 | 5;
+</div>
+
+<div class="explanation">
+    <strong>What's happening here?</strong><br>
+    We define discriminated unions—types that can ONLY be one of these exact values. This prevents bugs where someone passes an invalid occupation like "invalid_occupation". TypeScript will reject it at compile time.
+    <br><br>
+    <strong>Why Rating1to5?</strong><br>
+    Users rate connectivity and recovery priority on 1-5 scales. By defining this as a literal type (not just "number"), TypeScript ensures only 1-5 are passed, not 6 or 0.
+</div>
+
+<div class="code-block">
+// Line 19-31: UserContext interface — everything the form collects
+export interface UserContext {
+  occupation: Occupation;
+  deviceType: DeviceType;
+  internetConnectivity: Rating1to5;        // 1-5 scale
+  mobileNetworkReliability: Rating1to5;    // 1-5 scale
+  securityNeed: "Low" | "Medium" | "High";
+  everLockedOut: boolean;                  // Prior lockout history?
+  recoveryPriority: Rating1to5;            // How much do you value recovery?
+  technicalKnowledge: "Low" | "Medium" | "High";
+  frequentDeviceOrSimChange: boolean;      // SIM/device changes?
+  costSensitive: boolean;                  // Does cost matter?
+  currentMethod: string;                   // What MFA do you use now?
+}
+</div>
+
+<div class="explanation">
+    <strong>This is Layer 1 — Raw Input.</strong><br>
+    These are EXACTLY the fields the survey collected (Table 4.28 in the research). Notice they're not normalized—they're raw form values. For example, <span class="inline-code">internetConnectivity: 2</span> is poor connectivity, but the form just passes the number. We normalize it later in classify.ts.
+    <br><br>
+    <strong>Why separate internetConnectivity and mobileNetworkReliability?</strong><br>
+    A user might have excellent WiFi at home but poor cellular data. These are two different constraints. Later, we'll take the MIN of both—if either is bad, the user can't rely on OTP delivery.
+</div>
+
+<div class="code-block">
+// Line 34-40: Layer 2 — Normalized profiles (what rules understand)
+export interface ContextProfiles {
+  connectivityProfile: "Low" | "Medium" | "High";
+  securityProfile: "Low" | "Medium" | "High";
+  recoveryProfile: "Low" | "Moderate" | "High";
+  deviceProfile: "Single familiar device" | "Frequent change";
+  userProfile: Occupation;
+}
+</div>
+
+<div class="explanation">
+    <strong>This is the OUTPUT of classify.ts.</strong><br>
+    Raw inputs (2/5 connectivity) become categorical profiles ("Low"). This is where the magic of normalization happens.
+    <br><br>
+    Notice <strong>recoveryProfile has 3 levels</strong> (Low, Moderate, High) while others have 2 or 3. This is intentional—recovery is nuanced. A user who's never been locked out but says recovery is very important (priority 5/5) should still be "Moderate", not "Low".
+</div>
+
+<div class="code-block">
+// Line 42-48: Rule identifiers
+export type RuleId =
+  | "R1_HIGH_SECURITY"
+  | "R2_POOR_CONNECTIVITY"
+  | "R3_RECOVERY_NEED"
+  | "R4_DEVICE_CHANGE"
+  | "R5_LOW_LITERACY"
+  | "R6_DEFAULT";
+</div>
+
+<div class="explanation">
+    <strong>Why define rule IDs as a type?</strong><br>
+    The engine returns which rule fired. By making RuleId a discriminated union, TypeScript ensures only valid rule names are used. If we add a new rule and forget to update a reference, TypeScript catches it.
+</div>
+
+<div class="code-block">
+// Line 50-58: Recommendation output (what users see)
+export interface Recommendation {
+  ruleId: RuleId;                    // Which rule was applied?
+  ruleLabel: string;                 // Human-readable rule name
+  primaryMethod: string;             // Best fit for this user
+  recoveryMethod: string;            // Backup if primary fails
+  fallbackMethod: string;            // Last resort
+  explanation: string;               // Why this applies (plain English)
+  evidence: string;                  // Survey data backing this
+}
+</div>
+
+<div class="explanation">
+    <strong>This is what gets displayed to the user.</strong><br>
+    Every recommendation must include:
+    <ul>
+        <li><strong>primaryMethod:</strong> The recommendation</li>
+        <li><strong>explanation:</strong> Why it applies to THEM (personalized)</li>
+        <li><strong>evidence:</strong> Why we trust this (research data)</li>
+    </ul>
+    This transparency builds trust. Users understand the reasoning.
+</div>
+
+<div class="code-block">
+// Line 60-65: Engine result (everything returned from the algorithm)
+export interface EngineResult {
+  context: UserContext;              // What they entered
+  profiles: ContextProfiles;         // How we classified it
+  recommendation: Recommendation;    // The result
+  stepsEvaluated: {                  // For visualization—which rules fired?
+    ruleId: RuleId;
+    label: string;
+    fired: boolean;
+  }[];
+}
+</div>
+
+<div class="explanation">
+    <strong>EngineResult is the complete output.</strong><br>
+    The screen components use ALL of this:
+    <ul>
+        <li><span class="inline-code">stepsEvaluated</span> → Shows the animation of rule evaluation</li>
+        <li><span class="inline-code">recommendation</span> → Displays the result</li>
+        <li><span class="inline-code">profiles</span> → Used in FrameworkExplanationScreen to show how context was classified</li>
+    </ul>
+</div>
+
+<!-- ============ 2.2 ============ -->
+<h3>2.2: engine/defaults.ts — Default Values & Form Options</h3>
+
+<div class="code-block">
+// Line 3-15: DEFAULT_CONTEXT
+export const DEFAULT_CONTEXT: UserContext = {
+  occupation: "Student",
+  deviceType: "Android Smartphone",
+  internetConnectivity: 4,           // 4/5 — pretty good
+  mobileNetworkReliability: 4,
+  securityNeed: "Medium",
+  everLockedOut: false,
+  recoveryPriority: 4,               // But recovery is important!
+  technicalKnowledge: "Medium",
+  frequentDeviceOrSimChange: false,
+  costSensitive: false,
+  currentMethod: "SMS One-Time Password (OTP)",
+};
+</div>
+
+<div class="explanation">
+    <strong>Why have defaults?</strong><br>
+    When the app loads, the form needs SOME values. DEFAULT_CONTEXT fills all fields with sensible defaults. A typical student in 2026: Android phone, decent connectivity, medium security needs, uses SMS OTP.
+    <br><br>
+    <strong>Why this specific profile?</strong><br>
+    It's a "middle of the road" user—if something breaks with the default, it affects most users. Edge cases (high security, poor connectivity) can be tested separately.
+</div>
+
+<div class="code-block">
+// Line 17-23: OCCUPATIONS array
+export const OCCUPATIONS = [
+  "Student",
+  "Freelancer / Self-Employed",
+  "Private Sector Employee",
+  "Business Owner / Entrepreneur",
+  "Other",
+] as const;
+</div>
+
+<div class="explanation">
+    <strong>What does `as const` do?</strong><br>
+    <span class="inline-code">as const</span> tells TypeScript "don't treat these as mutable arrays, treat them as literal readonly tuples". This means TypeScript infers the exact literal types:
+    <br><br>
+    <span class="inline-code">type Occupation = "Student" | "Freelancer / Self-Employed" | ...</span>
+    <br><br>
+    Without `as const`, TypeScript would infer the type as `string[]`, losing the information about which exact strings are valid.
+    <br><br>
+    This lets the form dropdown render the SAME list that TypeScript validates against. Single source of truth.
+</div>
+
+<div class="code-block">
+// Line 25-40: DEVICE_TYPES and CURRENT_METHODS
+export const DEVICE_TYPES = [
+  "Android Smartphone",
+  "iPhone / iOS Device",
+  "Windows Laptop or Desktop",
+  "Multiple devices",
+] as const;
+
+export const CURRENT_METHODS = [
+  "SMS One-Time Password (OTP)",
+  "Email OTP",
+  "Biometric Authentication",
+  "Authenticator App",
+  "Push Notification",
+  "Hardware Security Key",
+  "I do not currently use MFA",
+] as const;
+</const></div>
+
+<div class="explanation">
+    <strong>Why export these as arrays?</strong><br>
+    The form components import these arrays to render dropdowns and validate user input. By exporting from defaults.ts, if we ever need to add a new device type (e.g., "Smartwatch"), we update it in ONE place, and everywhere automatically uses the new list.
+</div>
+
+<!-- ============ 2.3 ============ -->
+<h3>2.3: engine/classify.ts — Transforming Raw Input to Profiles</h3>
+
+<p><strong>This is Layer 2.</strong> Raw form data (1-5 scale numbers) become normalized profiles (Low/Medium/High categorical values).</p>
+
+<div class="code-block">
+// Line 8-14: Classification function
+export function classifyContext(context: UserContext): ContextProfiles {
+  // Connectivity: take the MINIMUM
+  const connectivityScore = Math.min(
+    context.internetConnectivity,
+    context.mobileNetworkReliability
+  );
+  const connectivityProfile: ContextProfiles["connectivityProfile"] =
+    connectivityScore <= 2 ? "Low" : connectivityScore === 3 ? "Medium" : "High";
+</div>
+
+<div class="explanation">
+    <strong>Why MIN?</strong><br>
+    Defensive thinking. If WiFi is 5/5 but cellular is 2/5, the user still can't rely on OTP delivery when cellular is needed. We take the worst of the two.
+    <br><br>
+    <strong>Why these thresholds (≤2 = Low, ===3 = Medium, ≥4 = High)?</strong><br>
+    These are based on the research (Table 4.10-4.11). Below 2/5 is unreliable. 3/5 is okay but not great. 4-5/5 is solid.
+</div>
+
+<div class="code-block">
+// Line 16: Security classification (direct pass-through)
+const securityProfile = context.securityNeed;
+</div>
+
+<div class="explanation">
+    <strong>Why no transformation?</strong><br>
+    The form already asks "Low/Medium/High" for security need. No normalization needed—the user already answered categorically.
+</div>
+
+<div class="code-block">
+// Line 18-22: Recovery classification (two signals)
+const recoveryProfile: ContextProfiles["recoveryProfile"] =
+  context.everLockedOut
+    ? "High"
+    : context.recoveryPriority >= 4
+    ? "Moderate"
+    : "Low";
+</div>
+
+<div class="explanation">
+    <strong>This is multi-signal logic.</strong><br>
+    Recovery profile is determined by TWO factors:
+    <ol>
+        <li><strong>Ever been locked out?</strong> Yes → Recovery Profile = "High" (STOP checking)</li>
+        <li><strong>Otherwise, recovery priority ≥4?</strong> Yes → "Moderate"</li>
+        <li><strong>Otherwise</strong> → "Low"</li>
+    </ol>
+    Notice the ternary chain. If they've been locked out, we stop—prior lockout history is a strong signal. If not, we check their stated priority.
+    <br><br>
+    <strong>Why priority ≥4, not ≥5?</strong><br>
+    4/5 and 5/5 are high priority. Users who say "recovery is very important" should get recovery-focused methods even if they've never been locked out.
+</div>
+
+<div class="code-block">
+// Line 24-25: Device classification
+const deviceProfile: ContextProfiles["deviceProfile"] =
+  context.frequentDeviceOrSimChange ? "Frequent change" : "Single familiar device";
+</div>
+
+<div class="explanation">
+    <strong>Simple binary choice.</strong><br>
+    Users either change devices/SIMs frequently or they don't. This determines whether SMS (tied to a phone number) is viable.
+</div>
+
+<div class="code-block">
+// Line 27-33: Return all profiles
+return {
+  connectivityProfile,
+  securityProfile,
+  recoveryProfile,
+  deviceProfile,
+  userProfile: context.occupation,
+};
+</div>
+
+<div class="explanation">
+    <strong>Five profiles returned.</strong><br>
+    These are passed to the decision engine where rules check them. For example: "IF securityProfile === 'High', return R1_HIGH_SECURITY".
+</div>
+
+<!-- ============ 2.4 ============ -->
+<h3>2.4: engine/decisionEngine.ts — The 6-Rule IF/ELSE-IF Chain</h3>
+
+<p><strong>This is the heart of the system.</strong> Layer 3 applies rules to profiles and returns a recommendation.</p>
+
+<div class="code-block">
+// Line 1-30: Comments explaining the algorithm's basis
+/**
+ * CA-MFA Recommendation Algorithm
+ *
+ * This is a direct port of the pseudocode in Chapter Four, Section 4.10.9,
+ * and the extended decision matrix in Table 1. The prototype is not an
+ * independent design — per Section 4.10.10, it implements this framework's
+ * decision logic unchanged; only the interface differs.
+ *
+ * Priority order (Table 4.29, derived from Table 1):
+ *   1. Internet connectivity reliability   (68.8%)
+ *   2. Device type and availability         (43.8%)
+ *   3. Ease of account recovery / technical knowledge (tied, 28.1%)
+ *   5. Occupation and data sensitivity      (21.9%)
+ *   6. Offline capability                   (9.4%)
+ *   7. Cost                                 (6.3%)
+ */
+</div>
+
+<div class="explanation">
+    <strong>Why start with a comment?</strong><br>
+    The algorithm is RESEARCH-BASED, not invented. These comments document exactly where every decision comes from (Chapter 4.10.9, Table 1, Table 4.29). Anyone reading this can verify the logic against the research.
+    <br><br>
+    <strong>Notice the percentages.</strong><br>
+    These are weighted importance scores from the research. Connectivity (68.8%) is most important. Cost (6.3%) is least important. The rule ORDER reflects this priority—we check high-impact factors first.
+</div>
+
+<div class="code-block">
+// Line 25-30: Rule structure definition
+interface RuleDef {
+  id: RuleId;
+  label: string;
+  test: (ctx: UserContext, profiles: ContextProfiles) => boolean;
+  build: (ctx: UserContext, profiles: ContextProfiles) =>
+    Omit<Recommendation, "ruleId" | "ruleLabel">;
+}
+</div>
+
+<div class="explanation">
+    <strong>Each rule has THREE properties:</strong>
+    <ul>
+        <li><span class="inline-code">id:</span> Unique identifier (R1_HIGH_SECURITY, etc.)</li>
+        <li><span class="inline-code">test():</span> Boolean function—does this rule match?</li>
+        <li><span class="inline-code">build():</span> Function that returns the recommendation (primary method, recovery method, explanation, evidence)</li>
+    </ul>
+    <strong>Why separate test and build?</strong><br>
+    The test() runs quickly. If it returns false, build() never runs. This is efficient and clear.
+</div>
+
+<div class="code-block">
+// Line 32-44: R1_HIGH_SECURITY rule
+{
+  id: "R1_HIGH_SECURITY",
+  label: "Step 2 — Security need = High",
+  test: (_ctx, profiles) => profiles.securityProfile === "High",
+  build: () => ({
+    primaryMethod: "Biometric authentication",
+    recoveryMethod: "Backup recovery codes issued at enrolment",
+    fallbackMethod: "Email OTP (Hardware security key offered as a phishing-resistant upgrade path)",
+    explanation:
+      "You indicated a high security need for sensitive financial or business data. 46.9% of survey respondents most trust biometrics for this kind of data — far more than any other method — so it is recommended as primary, with a hardware key offered as an upgrade for anyone prepared to register one.",
+    evidence: "46.9% trust biometrics vs 6.3% hardware key for sensitive data.",
+  }),
+},
+</div>
+
+<div class="explanation">
+    <strong>Let's break this down line by line:</strong>
+    <ul>
+        <li><span class="inline-code">id: "R1_HIGH_SECURITY"</span> — Unique identifier for this rule</li>
+        <li><span class="inline-code">label: "Step 2 — Security need = High"</span> — What the user sees in the engine visualization</li>
+        <li><span class="inline-code">test: (_ctx, profiles) => profiles.securityProfile === "High"</span> — The condition. If security is HIGH, this rule fires.</li>
+        <li><span class="inline-code">_ctx</span> is unused here, so we prefix with underscore to tell TypeScript "intentionally unused, don't warn me"</li>
+        <li><span class="inline-code">primaryMethod: "Biometric authentication"</span> — The recommendation</li>
+        <li><span class="inline-code">explanation:</span> Personalized—explains why THIS applies to them</li>
+        <li><span class="inline-code">evidence:</span> "46.9% trust biometrics..." — QUOTES the research data</li>
+    </ul>
+    <strong>Key insight:</strong> The explanation and evidence are HARDCODED strings. Why? Because this rule ALWAYS fires when security is high, and the reasoning is always the same. If we wanted to vary it based on other factors, we'd need logic in build().
+</div>
+
+<div class="code-block">
+// Line 46-57: R2_POOR_CONNECTIVITY rule
+{
+  id: "R2_POOR_CONNECTIVITY",
+  label: "Step 3 — Connectivity = Poor",
+  test: (_ctx, profiles) => profiles.connectivityProfile === "Low",
+  build: () => ({
+    primaryMethod: "Offline-capable authenticator app",
+    recoveryMethod: "Backup recovery codes",
+    fallbackMethod: "SMS OTP (flagged as delay-prone)",
+    explanation: "Your internet and mobile network reliability are both rated low. 84.4% of respondents report occasional delayed or undelivered OTPs, so an authenticator app — which generates codes offline — is recommended over SMS, even though SMS remains what most people pick out of habit (56.3%).",
+    evidence: "84.4% report OTP delays; Table 4.19 — 56.3% still pick SMS OTP by habit.",
+  }),
+},
+</div>
+
+<div class="explanation">
+    <strong>Notice this rule comes SECOND, after high security.</strong><br>
+    Why? Because the priority order (Table 4.29) is:
+    <ol>
+        <li>Security need (highest impact)</li>
+        <li>Connectivity (second)</li>
+    </ol>
+    If a user has HIGH security AND poor connectivity, R1 (security) fires first. We don't want to recommend "offline authenticator app" if the user needs maximum security—a hardware key is better.
+    <br><br>
+    <strong>The explanation is SPECIFIC to this rule:</strong> It acknowledges the constraint ("your internet and mobile reliability are both rated low") and explains why offline matters (84.4% report delays).
+</div>
+
+<div class="code-block">
+// Line 59-70: R3_RECOVERY_NEED rule
+{
+  id: "R3_RECOVERY_NEED",
+  label: "Step 4 — Recovery need = High (prior lockout)",
+  test: (_ctx, profiles) => profiles.recoveryProfile === "High",
+  build: (ctx) => ({
+    primaryMethod: `Your current method, retained (${ctx.currentMethod})`,
+    recoveryMethod: "Email-based recovery link, with backup codes as a secondary option",
+    fallbackMethod: "Backup recovery codes",
+    explanation: "You have previously been locked out of an account due to an MFA issue. 59.4% of respondents share this experience. Rather than adding the friction of a new method on top of an existing problem, the framework keeps your current method and strengthens recovery around it instead.",
+    evidence: "59.4% have been locked out; Table 4.25 — 57.9% of those prefer email recovery.",
+  }),
+},
+</div>
+
+<div class="explanation">
+    <strong>This is interesting—it uses ctx!</strong><br>
+    <span class="inline-code">build: (ctx) => ({ ... })</span> receives the context, so it can access <span class="inline-code">ctx.currentMethod</span>.
+    <br><br>
+    <strong>Why "Your current method, retained"?</strong><br>
+    Users who've been locked out are anxious. Forcing them to learn a NEW MFA method on top of their recovery problem is cruel. Keep what they know, strengthen the recovery path instead.
+    <br><br>
+    <strong>The template literal <span class="inline-code">${ctx.currentMethod}</span>:</strong><br>
+    If they currently use "SMS OTP", they see "Your current method, retained (SMS OTP)". Personalized.
+</div>
+
+<div class="code-block">
+// Line 72-83: R4_DEVICE_CHANGE rule
+{
+  id: "R4_DEVICE_CHANGE",
+  label: "Step 5 — Device profile = Frequent change",
+  test: (_ctx, profiles) => profiles.deviceProfile === "Frequent change",
+  build: () => ({
+    primaryMethod: "Email OTP or Authenticator app",
+    recoveryMethod: "A secondary device pre-registered as backup",
+    fallbackMethod: "Authenticator app",
+    explanation: "You change devices or SIM cards frequently. SMS OTP is tied to a phone number and is excluded as a primary option, since SIM-related issues and device replacement together account for a meaningful share of reported MFA failures.",
+    evidence: "SIM-related issues and device replacement are recurring failure causes.",
+  }),
+},
+</div>
+
+<div class="explanation">
+    <strong>The insight here:</strong><br>
+    SMS is tied to a PHONE NUMBER. If you get a new SIM or switch phones, SMS breaks. Users who change devices frequently need methods that follow them, not ones tied to hardware.
+    <br><br>
+    <strong>Notice "Email OTP or Authenticator app":</strong><br>
+    The recommendation is less specific than others. Why? Because we don't have enough context. Email works on any device. Authenticator app works offline AND on any device. Both are good options for frequent changers.
+</div>
+
+<div class="code-block">
+// Line 85-96: R5_LOW_LITERACY rule
+{
+  id: "R5_LOW_LITERACY",
+  label: "Step 6 — Technical knowledge = Low",
+  test: (ctx) => ctx.technicalKnowledge === "Low",
+  build: () => ({
+    primaryMethod: "Device-based biometrics",
+    recoveryMethod: "Plainly worded recovery codes with step-by-step guidance",
+    fallbackMethod: "Email OTP",
+    explanation: "You rated your technical familiarity with authentication tools as low. Biometrics is already the second most-used method in the survey (56.3%) and needs the least active setup, so it is recommended over methods that require configuring an external app.",
+    evidence: "Biometrics is the 2nd most-used method (56.3%).",
+  }),
+},
+</div>
+
+<div class="explanation">
+    <strong>This is for non-technical users.</strong><br>
+    Configuring an authenticator app requires:
+    <ul>
+        <li>Finding the app store</li>
+        <li>Downloading the app</li>
+        <li>Scanning a QR code</li>
+        <li>Saving the recovery codes</li>
+    </ul>
+    Biometrics requires: Use your fingerprint or face. Done.
+    <br><br>
+    <strong>Recovery method is specific:</strong> "Plainly worded recovery codes with step-by-step guidance" acknowledges their lower technical comfort.
+</div>
+
+<div class="code-block">
+// Line 98-110: R6_DEFAULT rule
+{
+  id: "R6_DEFAULT",
+  label: "Step 7 — No dominant context factor (default)",
+  test: () => true,
+  build: () => ({
+    primaryMethod: "Email OTP",
+    recoveryMethod: "Backup recovery codes",
+    fallbackMethod: "SMS OTP",
+    explanation: "None of your context factors dominate strongly enough to trigger a specialised rule. Email OTP was chosen by 56.3% of respondents as the method that best balances security and everyday convenience, so it is recommended as the balanced default.",
+    evidence: "Email OTP chosen by 56.3% for balance; Table 4.9 — 2nd most-used method overall (65.6%).",
+  }),
+},
+</div>
+
+<div class="explanation">
+    <strong>This is the FALLBACK rule.</strong><br>
+    Its test is <span class="inline-code">() => true</span>—it always matches. Why? Because if none of the specific rules fire, this catches everything. Unreachable code (Rule 7 always fires) is acceptable here because it's a safety net.
+    <br><br>
+    <strong>Why Email OTP?</strong><br>
+    It balances security and convenience. Not as secure as hardware keys, but more secure than SMS. Works on any device without installing an app. The research shows 56.3% of users picked it as optimal.
+</div>
+
+<div class="code-block">
+// Line 113-136: The runCaMfaEngine function (the main entry point)
+export function runCaMfaEngine(context: UserContext): EngineResult {
+  // Line 114: Classify the raw input into profiles
+  const profiles = classifyContext(context);
+
+  // Line 117-119: Set up tracking for which rules evaluated
+  const stepsEvaluated: EngineResult["stepsEvaluated"] = [];
+  let recommendation: Recommendation | null = null;
+
+  // Line 121-128: IF/ELSE-IF loop
+  for (const rule of RULES) {
+    if (recommendation) break;  // Already found a match, stop
+    const fired = rule.test(context, profiles);
+    stepsEvaluated.push({ ruleId: rule.id, label: rule.label, fired });
+    if (fired) {
+      recommendation = {
+        ruleId: rule.id,
+        ruleLabel: rule.label,
+        ...rule.build(context, profiles)
+      };
+    }
+  }
+
+  // Line 130-133: Safety check (unreachable, R6_DEFAULT always matches)
+  if (!recommendation) {
+    throw new Error("CA-MFA engine failed to produce a recommendation");
+  }
+
+  // Line 135: Return everything
+  return { context, profiles, recommendation, stepsEvaluated };
+}
+</div>
+
+<div class="explanation">
+    <strong>Line 114: Classify inputs</strong><br>
+    Transform raw context (2/5, 3/5 numbers) into profiles (Low, High, etc.).
+    <br><br>
+    <strong>Line 117-119: Initialize tracking</strong><br>
+    <span class="inline-code">stepsEvaluated</span> tracks which rules were checked and fired. The screen animation uses this to show "Rule 1: checked, didn't match. Rule 2: checked, MATCHED!"
+    <br><br>
+    <strong>Line 121-128: THE IF/ELSE-IF CHAIN</strong><br>
+    <code>for (const rule of RULES)</code> iterates through all 6 rules in order. For EACH rule:
+    <ul>
+        <li>Check if we already found a match. If yes, break (stop evaluating)</li>
+        <li>Test the rule</li>
+        <li>Record whether it fired</li>
+        <li>If it fired, build the recommendation and STOP</li>
+    </ul>
+    <strong>This is IF/ELSE-IF, not scoring.</strong><br>
+    First match wins. We don't evaluate remaining rules. This makes the output deterministic and explainable.
+    <br><br>
+    <strong>Line 130-133: Safety net</strong><br>
+    This should never happen because R6_DEFAULT always returns true. But if it does, we throw an error so the developer knows something is wrong. Better than silently returning undefined.
+    <br><br>
+    <strong>Line 135: Return everything</strong><br>
+    The screen gets the full EngineResult: what the user entered, how we classified it, what we recommended, and which rules we evaluated. Transparency.
+</div>
+
+<!-- ============ PART 3 ============ -->
+<div class="section-break"></div>
+<h2>PART 3: App.tsx — The Router & State Manager</h2>
+
+<p>App.tsx orchestrates the entire UI flow. It manages which screen is shown and passes data between them.</p>
+
+<div class="code-block">
+// Line 1-10: Imports
+import { useMemo, useState } from "react";
+import { CssBaseline, ThemeProvider, createTheme } from "@mui/material";
+import WelcomeScreen from "./screens/WelcomeScreen";
+import ContextFormScreen from "./screens/ContextFormScreen";
+import DecisionEngineScreen from "./screens/DecisionEngineScreen";
+import RecommendationScreen from "./screens/RecommendationScreen";
+import FrameworkExplanationScreen from "./screens/FrameworkExplanationScreen";
+import { DEFAULT_CONTEXT } from "./engine/defaults";
+import { runCaMfaEngine } from "./engine/decisionEngine";
+import type { EngineResult, UserContext } from "./engine/types";
+</div>
+
+<div class="explanation">
+    <strong>Notice the imports:</strong><br>
+    <ul>
+        <li><span class="inline-code">useMemo, useState</span> — React hooks for state and performance</li>
+        <li><span class="inline-code">CssBaseline, ThemeProvider, createTheme</span> — Material-UI theming</li>
+        <li>All 5 screens</li>
+        <li>Engine code (DEFAULT_CONTEXT, runCaMfaEngine)</li>
+    </ul>
+    <strong>Why import engine code in a screen component?</strong><br>
+    Because App.tsx is the router. It owns the state and runs the engine when the user clicks "Get Recommendation".
+</div>
+
+<div class="code-block">
+// Line 12: Define all possible screens
+type Screen = "welcome" | "form" | "engine" | "recommendation" | "explanation";
+</div>
+
+<div class="explanation">
+    <strong>This discriminated union defines the navigation model.</strong><br>
+    The app has exactly 5 screens. By making it a type, TypeScript ensures:
+    <ul>
+        <li>We only navigate to valid screens</li>
+        <li>Every screen is handled in the switch statement (line 41-77)</li>
+    </ul>
+    If we add a 6th screen and forget to handle it, TypeScript errors.
+</div>
+
+<div class="code-block">
+// Line 14-22: Material-UI theme
+const theme = createTheme({
+  palette: {
+    primary: { main: "#2563eb" },  // Blue
+  },
+  shape: { borderRadius: 10 },      // Rounded corners
+  typography: {
+    fontFamily: '"Inter", "Segoe UI", Roboto, sans-serif',
+  },
+});
+</div>
+
+<div class="explanation">
+    <strong>This is the design system.</strong><br>
+    Every component using Material-UI inherits this theme. Blue buttons, rounded corners, Inter font. If we ever need to rebrand (change the blue to red), we change it once here.
+</div>
+
+<div class="code-block">
+// Line 24-28: Component and state declaration
+export default function App() {
+  const [screen, setScreen] = useState<Screen>("welcome");
+  const [context, setContext] = useState<UserContext>(DEFAULT_CONTEXT);
+  const [result, setResult] = useState<EngineResult | null>(null);
+</div>
+
+<div class="explanation">
+    <strong>THREE pieces of state:</strong>
+    <ul>
+        <li><span class="inline-code">screen:</span> Which screen is visible? ("welcome", "form", "engine", etc.)</li>
+        <li><span class="inline-code">context:</span> User's form inputs (updated as they fill the form)</li>
+        <li><span class="inline-code">result:</span> The engine output (null until they run the engine)</li>
+    </ul>
+    <strong>Why null for result?</strong><br>
+    Before they run the engine, result is null. We don't show recommendation or engine screens if result is null.
+</div>
+
+<div class="code-block">
+// Line 29-33: Run the engine
+const runEngine = () => {
+  const r = runCaMfaEngine(context);  // Call the pure function
+  setResult(r);                       // Save the result
+  setScreen("engine");                // Show the engine visualization
+};
+</div>
+
+<div class="explanation">
+    <strong>This function is called when user clicks "Get Recommendation".</strong><br>
+    <ul>
+        <li>runCaMfaEngine(context) — Call the pure function with their form data</li>
+        <li>setResult(r) — Save the result in state</li>
+        <li>setScreen("engine") — Navigate to the engine visualization screen</li>
+    </ul>
+    <strong>Why save result in state?</strong><br>
+    The RecommendationScreen and FrameworkExplanationScreen need the result. By storing it in state, they can access it (line 54-75).
+</div>
+
+<div class="code-block">
+// Line 35-39: Reset the app
+const restart = () => {
+  setContext(DEFAULT_CONTEXT);  // Reset form to defaults
+  setResult(null);               // Clear the result
+  setScreen("welcome");          // Go back to welcome
+};
+</div>
+
+<div class="explanation">
+    <strong>Called when user clicks "Start Over".</strong><br>
+    Resets all state to initial values. They can now take the assessment again with different answers.
+</div>
+
+<div class="code-block">
+// Line 41-77: Conditional rendering (the switch statement)
+const content = useMemo(() => {
+  switch (screen) {
+    case "welcome":
+      return <WelcomeScreen onStart={() => setScreen("form")} />;
+    case "form":
+      return (
+        <ContextFormScreen
+          context={context}
+          onChange={setContext}
+          onSubmit={runEngine}
+          onBack={() => setScreen("welcome")}
+        />
+      );
+    case "engine":
+      return result && <DecisionEngineScreen result={result} onDone={() => setScreen("recommendation")} />;
+    case "recommendation":
+      return (
+        result && (
+          <RecommendationScreen
+            result={result}
+            onSeeExplanation={() => setScreen("explanation")}
+            onRestart={restart}
+          />
+        )
+      );
+    case "explanation":
+      return (
+        result && (
+          <FrameworkExplanationScreen
+            result={result}
+            onBack={() => setScreen("recommendation")}
+            onRestart={restart}
+          />
+        )
+      );
+    default:
+      return null;
+  }
+}, [screen, context, result]);
+</div>
+
+<div class="explanation">
+    <strong>This is the heart of navigation.</strong><br>
+    Based on <span class="inline-code">screen</span> state, render the appropriate component. Notice:
+    <br><br>
+    <strong>case "form":</strong><br>
+    Pass three props:
+    <ul>
+        <li><span class="inline-code">context</span> — Current form values</li>
+        <li><span class="inline-code">onChange={setContext}</span> — When user changes a field, update state</li>
+        <li><span class="inline-code">onSubmit={runEngine}</span> — When user clicks "Get Recommendation", run the engine</li>
+    </ul>
+    <br>
+    <strong>case "engine":</strong><br>
+    <span class="inline-code">result && <DecisionEngineScreen ... /></span> — Only render if result exists (it won't if they skip the form). This prevents crashes.
+    <br><br>
+    <strong>useMemo with dependency array [screen, context, result]:</strong><br>
+    React caches the content. If screen/context/result don't change, the switch runs. If they DO change, React re-runs the switch and re-renders. This is a performance optimization—not necessary for this small app, but good practice.
+</div>
+
+<div class="code-block">
+// Line 82-89: Render the app
+return (
+  <ThemeProvider theme={theme}>
+    <CssBaseline />
+    {content}
+  </ThemeProvider>
+);
+</div>
+
+<div class="explanation">
+    <strong>ThemeProvider:</strong> All child components can access the theme (blue color, font, etc.)<br>
+    <strong>CssBaseline:</strong> Resets default browser styles (removes margins on h1, etc.) so design is consistent across browsers<br>
+    <strong>{content}:</strong> Render whichever screen is in the switch statement
+</div>
+
+<!-- ============ PART 4 ============ -->
+<div class="section-break"></div>
+<h2>PART 4: Screens — The User Interface Layer</h2>
+
+<h3>4.1: ContextFormScreen.tsx — Data Collection</h3>
+
+<div class="code-block">
+// Line 27-39: Reusable Field component
+function Field({
+  n,
+  title,
+  sourceHint,
+  children
+}: {
+  n: number;
+  title: string;
+  sourceHint: string;
+  children: React.ReactNode
+}) {
+  return (
+    <Box sx={{ mb: 3 }}>
+      <Typography variant="subtitle1" fontWeight={600}>
+        {n}. {title}
+      </Typography>
+      <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1 }}>
+        {sourceHint}
+      </Typography>
+      {children}
+    </Box>
+  );
+}
+</div>
+
+<div class="explanation">
+    <strong>What's this helper component?</strong><br>
+    Each form field (occupation, device, connectivity, etc.) has the same structure:
+    <ul>
+        <li>Number and title ("1. Occupation")</li>
+        <li>Source hint (what section of the research)</li>
+        <li>Input field (dropdown, slider, toggle)</li>
+    </ul>
+    Instead of repeating this HTML 10 times, we create a <span class="inline-code">Field</span> wrapper that provides the structure. We just pass the input as <span class="inline-code">children</span>.
+    <br><br>
+    <strong>Why sourceHint?</strong><br>
+    It references the research ("Layer 1 — Section A of the survey"). Transparency.
+</div>
+
+<div class="code-block">
+// Line 42-43: The set helper function
+const set = <K extends keyof UserContext>(key: K, value: UserContext[K]) =>
+  onChange({ ...context, [key]: value });
+</div>
+
+<div class="explanation">
+    <strong>This is a generic helper.</strong><br>
+    When user changes a field, we need to update state without mutating the original context object (React requires immutability).
+    <br><br>
+    <span class="inline-code">set("occupation", "Student")</span> spreads the current context and updates only the "occupation" field:
+    <pre class="code-block">
+// Before
+{ occupation: "Student", deviceType: "Android", ... }
+
+// After
+{ occupation: "Student", deviceType: "Android", ... }
+// All same, plus new value
+    </pre>
+    <strong>Why the generic <K extends keyof UserContext>?</strong><br>
+    TypeScript ensures the key and value types match. If you call <span class="inline-code">set("occupation", 123)</span>, TypeScript errors because 123 isn't a valid Occupation.
+</div>
+
+<div class="code-block">
+// Line 59-71: Occupation dropdown
+<TextField
+  select
+  fullWidth
+  size="small"
+  value={context.occupation}
+  onChange={(e) => set("occupation", e.target.value as UserContext["occupation"])}
+>
+  {OCCUPATIONS.map((o) => (
+    <MenuItem key={o} value={o}>
+      {o}
+    </MenuItem>
+  ))}
+</TextField>
+</div>
+
+<div class="explanation">
+    <strong>Line 59: <select></strong> — Material-UI TextField with dropdown<br>
+    <strong>Line 62-63: value and onChange</strong> — Two-way binding (form value = state, state = form value)<br>
+    <strong>Line 64:</strong> <span class="inline-code">as UserContext["occupation"]</span> — Type assertion. e.target.value is a string, but we need it to be the Occupation type<br>
+    <strong>Line 66: OCCUPATIONS.map()</strong> — Render dropdown options from the array in defaults.ts. Single source of truth.
+</div>
+
+<div class="code-block">
+// Line 101-109: Connectivity slider
+<Field n={3} title="Internet connection reliability" sourceHint="Layer 1 — Section D (1 = Very Poor, 5 = Excellent)">
+  <Slider
+    value={context.internetConnectivity}
+    min={1}
+    max={5}
+    step={1}
+    marks
+    valueLabelDisplay="auto"
+    onChange={(_, v) => set("internetConnectivity", v as UserContext["internetConnectivity"])}
+  />
+</Field>
+</div>
+
+<div class="explanation">
+    <strong>Slider component for 1-5 scale.</strong><br>
+    <span class="inline-code">min={1} max={5} step={1}</span> — Only integer values 1-5 allowed<br>
+    <span class="inline-code">marks</span> — Show tick marks<br>
+    <span class="inline-code">valueLabelDisplay="auto"</span> — Show current value on hover<br>
+    <span class="inline-code">onChange={(_, v) => ...}</span> — First param is event, second is new value. We ignore event, use v.
+</div>
+
+<div class="code-block">
+// Line 136: Recovery method field (honors Rule 3)
+<Field n={6} title="Which MFA method do you currently use most?" sourceHint="Section C of the survey — used to honour Rule 3 ("retain existing method")">
+  <TextField
+    select
+    fullWidth
+    size="small"
+    value={context.currentMethod}
+    onChange={(e) => set("currentMethod", e.target.value)}
+  >
+    {CURRENT_METHODS.map((m) => (
+      <MenuItem key={m} value={m}>
+        {m}
+      </MenuItem>
+    ))}
+  </TextField>
+</Field>
+</div>
+
+<div class="explanation">
+    <strong>This field is specifically for Rule 3 (Recovery Need).</strong><br>
+    The sourceHint says: "used to honour Rule 3 ("retain existing method")". If the user's recovery profile is High, we return their current method, not a new one. This field captures their current method so the engine can reference it.
+</div>
+
+<div class="code-block">
+// Line 207-212: Submit buttons
+<Stack direction="row" justifyContent="space-between" sx={{ mt: 3 }}>
+  <Button onClick={onBack}>Back</Button>
+  <Button variant="contained" size="large" onClick={onSubmit} sx={{ borderRadius: 3, px: 4 }}>
+    Run Decision Engine
+  </Button>
+</Stack>
+</div>
+
+<div class="explanation">
+    <strong>Two buttons side-by-side.</strong><br>
+    <span class="inline-code">direction="row" justifyContent="space-between"</span> — Back on left, Submit on right<br>
+    <span class="inline-code">onClick={onSubmit}</span> — When clicked, calls App.tsx's runEngine() function
+</div>
+
+<!-- ============ 4.2 ============ -->
+<h3>4.2: DecisionEngineScreen.tsx — Animated Rule Evaluation</h3>
+
+<div class="code-block">
+// Line 14-26: useEffect for animation
+const [visibleCount, setVisibleCount] = useState(0);
+const steps = result.stepsEvaluated;
+
+useEffect(() => {
+  if (visibleCount >= steps.length) {
+    const t = setTimeout(onDone, 700);
+    return () => clearTimeout(t);
+  }
+  const t = setTimeout(() => setVisibleCount((c) => c + 1), STEP_MS);
+  return () => clearTimeout(t);
+}, [visibleCount]);
+</div>
+
+<div class="explanation">
+    <strong>This is an animation loop.</strong><br>
+    <span class="inline-code">visibleCount</span> tracks how many rules to show (0, 1, 2, 3, ... 6)<br>
+    <br>
+    <strong>The useEffect runs whenever visibleCount changes:</strong><br>
+    <ul>
+        <li>If visibleCount ≥ 6 (all rules shown), wait 700ms then call onDone()</li>
+        <li>Otherwise, after STEP_MS (550ms), increment visibleCount</li>
+    </ul>
+    <strong>Result:</strong> Steps animate in one by one, 550ms apart. When done, 700ms pause, then advance to next screen.
+    <br><br>
+    <strong>Why return () => clearTimeout(t)?</strong><br>
+    This is React cleanup. If the component unmounts before the timeout fires, we cancel it to prevent memory leaks.
+</div>
+
+<div class="code-block">
+// Line 28: Progress bar
+const progress = (visibleCount / steps.length) * 100;
+</div>
+
+<div class="explanation">
+    <strong>Simple calculation.</strong><br>
+    If we're showing 3 of 6 steps, progress = 50%. The progress bar fills as we evaluate rules.
+</div>
+
+<div class="code-block">
+// Line 57-74: Render steps
+{steps.slice(0, visibleCount).map((s) => (
+  <Fade in key={s.ruleId}>
+    <Stack direction="row" spacing={1.5} alignItems="center">
+      {s.fired ? (
+        <CheckCircleIcon sx={{ color: "#4ade80" }} fontSize="small" />
+      ) : (
+        <RadioButtonUncheckedIcon sx={{ color: "#475569" }} fontSize="small" />
+      )}
+      <Typography
+        variant="body2"
+        sx={{ color: s.fired ? "#f8fafc" : "#64748b", fontWeight: s.fired ? 600 : 400 }}
+      >
+        {s.label}
+        {s.fired ? " — rule triggered" : " — condition not met, checking next rule"}
+      </Typography>
+    </Stack>
+  </Fade>
+))}
+</div>
+
+<div class="explanation">
+    <strong>Render only the visible steps:</strong><br>
+    <span class="inline-code">steps.slice(0, visibleCount)</span> — Show first N steps (N = visibleCount)<br>
+    <br>
+    <strong>For each step:</strong><br>
+    <ul>
+        <li><span class="inline-code">Fade in</span> — Material-UI fade animation</li>
+        <li><span class="inline-code">s.fired ? CheckCircleIcon : RadioButtonUncheckedIcon</span> — Green check if matched, empty circle if not</li>
+        <li>Label and status: "rule triggered" or "condition not met, checking next rule"</li>
+    </ul>
+    <strong>Why the icons?</strong><br>
+    Visual feedback. Green checkmark = rule fired. This builds trust—users see exactly which rule was applied.
+</div>
+
+<!-- ============ 4.3 ============ -->
+<h3>4.3: RecommendationScreen.tsx — Display Results</h3>
+
+<div class="code-block">
+// Line 30-49: Recommendation card
+<Card elevation={0} sx={{ border: "1px solid #e2e8f0", borderRadius: 3, mb: 3 }}>
+  <CardContent>
+    <ResultRow icon={<FingerprintIcon />} label="Primary Method" value={recommendation.primaryMethod} />
+    <Divider />
+    <ResultRow icon={<RestoreIcon />} label="Recovery Method" value={recommendation.recoveryMethod} />
+    <Divider />
+    <ResultRow icon={<SwapHorizIcon />} label="Fallback Method" value={recommendation.fallbackMethod} />
+  </CardContent>
+</Card>
+</div>
+
+<div class="explanation">
+    <strong>Three methods in a card.</strong><br>
+    Each method has an icon and description:
+    <ul>
+        <li>FingerprintIcon — Primary (what we recommend)</li>
+        <li>RestoreIcon — Recovery (if primary fails)</li>
+        <li>SwapHorizIcon — Fallback (last resort)</li>
+    </ul>
+    Icons make it scannable—users quickly understand the three options without reading.
+</div>
+
+<div class="code-block">
+// Line 51-66: Explanation box
+<Card elevation={0} sx={{ border: "1px solid #e2e8f0", borderRadius: 3, mb: 3, bgcolor: "#eff6ff" }}>
+  <CardContent>
+    <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
+      <InfoOutlinedIcon color="primary" fontSize="small" />
+      <Typography variant="subtitle2" fontWeight={700}>
+        Why this recommendation?
+      </Typography>
+    </Stack>
+    <Typography variant="body2" sx={{ mb: 1.5 }}>
+      {recommendation.explanation}
+    </Typography>
+    <Typography variant="caption" color="text.secondary">
+      Evidence: {recommendation.evidence}
+    </Typography>
+  </CardContent>
+</Card>
+</div>
+
+<div class="explanation">
+    <strong>This is the transparency section.</strong><br>
+    <ul>
+        <li><span class="inline-code">explanation</span> — Why this applies to THEM personally</li>
+        <li><span class="inline-code">evidence</span> — Survey data backing the recommendation</li>
+    </ul>
+    <strong>bgcolor="#eff6ff"</strong> — Light blue background to highlight this is important.
+</div>
+
+<!-- ============ PART 5 ============ -->
+<div class="section-break"></div>
+<h2>PART 5: Complete Data Flow Example</h2>
+
+<p>Let's trace a real user through the entire system.</p>
+
+<div class="flow-diagram">
+USER: Freelancer, poor internet, high recovery priority
+
+1. WELCOME SCREEN (App.tsx: screen = "welcome")
+   └─ User reads intro, clicks "Start Assessment"
+   └─ App.tsx: setScreen("form")
+
+2. CONTEXT FORM SCREEN (App.tsx: screen = "form")
+   User fills out form:
+   - Occupation: "Freelancer / Self-Employed"
+   - Device: "Multiple devices"
+   - Internet Connectivity: 2/5
+   - Mobile Network Reliability: 2/5
+   - Security Need: "Medium"
+   - Ever Locked Out: No
+   - Recovery Priority: 5/5
+   - Technical Knowledge: "Medium"
+   - Frequent Device Changes: Yes
+
+   As user changes each field:
+   └─ ContextFormScreen onChange={setContext}
+   └─ App.tsx: setContext({ ...context, [key]: value })
+
+   User clicks "Run Decision Engine"
+   └─ App.tsx: onSubmit={runEngine}
+
+3. ENGINE EXECUTION (App.tsx: runEngine())
+
+   a) classifyContext(context) — LAYER 2
+      connectivityScore = min(2, 2) = 2
+      connectivityProfile = "Low" ✓
+
+      securityProfile = "Medium"
+
+      recoveryProfile = everLockedOut ? "High" : recoveryPriority >= 4 ? "Moderate" : "Low"
+                      = false ? "High" : 5 >= 4 ? "Moderate" : "Low"
+                      = "Moderate" ✓
+
+      deviceProfile = frequentDeviceOrSimChange ? "Frequent change" : "Single"
+                    = true ? "Frequent change" : ...
+                    = "Frequent change" ✓
+
+   b) Loop through RULES:
+      R1: securityProfile === "High"? → "Medium" !== "High" → ✗ SKIP
+      R2: connectivityProfile === "Low"? → "Low" === "Low" → ✓ MATCH!
+          stepsEvaluated.push({ ruleId: "R2_POOR_CONNECTIVITY", fired: true })
+          recommendation = R2 output
+          break (stop evaluating)
+
+   c) Return EngineResult:
+      {
+        context: { occupation: "Freelancer", ... },
+        profiles: { connectivityProfile: "Low", securityProfile: "Medium", ... },
+        recommendation: {
+          primaryMethod: "Offline-capable authenticator app",
+          explanation: "Your internet and mobile network reliability...",
+          evidence: "84.4% report OTP delays..."
+        },
+        stepsEvaluated: [
+          { ruleId: "R1_HIGH_SECURITY", fired: false },
+          { ruleId: "R2_POOR_CONNECTIVITY", fired: true },
+          { ruleId: "R3_RECOVERY_NEED", fired: false },
+          ...
+        ]
+      }
+
+4. DECISION ENGINE SCREEN (App.tsx: screen = "engine")
+
+   DecisionEngineScreen animates the rule evaluation:
+   - useEffect: visibleCount starts at 0
+   - Every 550ms: visibleCount++
+
+   Render cycle:
+   - visibleCount = 0: Show nothing
+   - visibleCount = 1: Show R1 (fired: false) with icon/label
+   - visibleCount = 2: Show R1 + R2 (fired: true) with GREEN checkmark
+   - visibleCount = 3: Show all evaluated steps
+   - Wait 700ms
+
+   User sees the engine "thinking" through the rules and watching R2 match.
+   └─ DecisionEngineScreen: onDone()
+   └─ App.tsx: setScreen("recommendation")
+
+5. RECOMMENDATION SCREEN (App.tsx: screen = "recommendation")
+
+   Display the result from recommendation.tsx:
+   ✓ Primary Method: Offline-capable authenticator app
+   🔄 Recovery Method: Backup recovery codes
+   ↔️ Fallback Method: SMS OTP (flagged as delay-prone)
+
+   Explanation: "Your internet and mobile network reliability are both rated low.
+   84.4% of respondents report occasional delayed or undelivered OTPs, so an
+   authenticator app—which generates codes offline—is recommended over SMS..."
+
+   Evidence: "84.4% report OTP delays; Table 4.19 — 56.3% still pick SMS OTP by habit."
+
+   User clicks "See How This Was Decided"
+   └─ RecommendationScreen: onSeeExplanation()
+   └─ App.tsx: setScreen("explanation")
+
+6. FRAMEWORK EXPLANATION SCREEN (App.tsx: screen = "explanation")
+
+   Deep dive into all 6 rules and the framework
+   └─ User clicks "Back" or "Start Over"
+   └─ App.tsx: restart() or setScreen("recommendation")
+</div>
+
+<!-- ============ PART 6 ============ -->
+<div class="section-break"></div>
+<h2>PART 6: Key Design Decisions & Ideology</h2>
+
+<h3>Decision 1: Pure Functions for the Engine</h3>
+
+<div class="design-decision">
+    <strong>The Decision:</strong> runCaMfaEngine() has NO side effects. It only reads input, processes, and returns output.<br>
+    <br>
+    <strong>Code Example:</strong><br>
+    <span class="inline-code">export function runCaMfaEngine(context: UserContext): EngineResult</span><br>
+    <br>
+    <strong>Why This Matters:</strong><br>
+    <ul>
+        <li>Testable: Same input always gives same output</li>
+        <li>Portable: Can run in Node.js, browser, mobile, server</li>
+        <li>Predictable: No hidden state, no timing surprises</li>
+        <li>Debuggable: Easy to trace why a recommendation happened</li>
+    </ul>
+    <strong>Tradeoff:</strong> Slightly more verbose (can't use global state), but worth it.
+</div>
+
+<h3>Decision 2: IF/ELSE-IF Chain, Not Scoring</h3>
+
+<div class="design-decision">
+    <strong>The Decision:</strong> Rules are evaluated in order. First match wins. We don't score all rules and pick the highest.<br>
+    <br>
+    <strong>Code Example:</strong><br>
+    <span class="inline-code">for (const rule of RULES) { if (fired) break; }</span><br>
+    <br>
+    <strong>Why This Matters:</strong><br>
+    <ul>
+        <li>Explainable: "Rule 2 matched" is clear. "You scored 73/100" is not.</li>
+        <li>Deterministic: First match always wins—no tie-breaking logic needed</li>
+        <li>Research-aligned: This matches the pseudocode in the research (Section 4.10.9)</li>
+    </ul>
+    <strong>Tradeoff:</strong> Rule order matters and must be correct. But we document the order (Table 4.29), so it's defensible.
+</div>
+
+<h3>Decision 3: Separate Engine from UI</h3>
+
+<div class="design-decision">
+    <strong>The Decision:</strong> All algorithm logic lives in <span class="inline-code">src/engine/</span>. UI lives in <span class="inline-code">src/screens/</span>. They only communicate through types and data, not by importing React components.<br>
+    <br>
+    <strong>Why This Matters:</strong><br>
+    <ul>
+        <li>Reusable: Engine can be extracted to a library or used in Node.js</li>
+        <li>Testable: Can unit-test engine independently of React</li>
+        <li>Replaceable: Can replace UI with different framework (Vue, Svelte) without changing engine</li>
+    </ul>
+</div>
+
+<h3>Decision 4: Evidence in Every Recommendation</h3>
+
+<div class="design-decision">
+    <strong>The Decision:</strong> Every recommendation includes an <span class="inline-code">evidence</span> field that quotes survey data or research findings.<br>
+    <br>
+    <strong>Examples:</strong><br>
+    - "46.9% trust biometrics vs 6.3% hardware key"<br>
+    - "84.4% report OTP delays; 56.3% still pick SMS by habit"<br>
+    <br>
+    <strong>Why This Matters:</strong><br>
+    <ul>
+        <li>Trust: Users believe the recommendation because it's backed by data, not opinion</li>
+        <li>Transparency: Readers can verify the claims against the research</li>
+        <li>Accountability: If evidence is wrong, it's caught and can be corrected</li>
+    </ul>
+    <strong>Tradeoff:</strong> Takes time to find and quote exact statistics, but builds legitimacy.
+</div>
+
+<h3>Decision 5: TypeScript Strict Mode</h3>
+
+<div class="design-decision">
+    <strong>The Decision:</strong> Every variable, parameter, and return value has an explicit type. No <span class="inline-code">any</span>.<br>
+    <br>
+    <strong>Why This Matters:</strong><br>
+    <ul>
+        <li>Catches bugs at compile time, not runtime</li>
+        <li>Self-documenting: Types act as inline documentation</li>
+        <li>Refactoring: Change a type, TypeScript tells you everywhere that breaks</li>
+        <li>IDE support: Autocomplete works because types are known</li>
+    </ul>
+    <strong>Tradeoff:</strong> More verbose than JavaScript, but the safety is worth it for a complex algorithm.
+</div>
+
+<h3>Decision 6: Transparency in UI/UX</h3>
+
+<div class="design-decision">
+    <strong>The Decision:</strong> Show users exactly which rule matched and why. Animate the rule evaluation. Display explanation + evidence.<br>
+    <br>
+    <strong>Why This Matters:</strong><br>
+    <ul>
+        <li>Trust: Users understand the recommendation, don't just accept it blindly</li>
+        <li>Engagement: The animated engine screen makes the process visible and engaging</li>
+        <li>Learning: Users learn about MFA through the framework explanation screen</li>
+        <li>Buy-in: If users understand the logic, they're more likely to follow the recommendation</li>
+    </ul>
+</div>
+
+<!-- ============ CONCLUSION ============ -->
+<div class="section-break"></div>
+<h2>Conclusion</h2>
+
+<p>This codebase is built on three foundational ideas:</p>
+
+<ol>
+    <li><strong>Separation of Concerns:</strong> Engine logic is separate from UI. This makes it portable, testable, and maintainable.</li>
+    <li><strong>Type Safety:</strong> TypeScript ensures correctness at compile time. Every function has a clear contract.</li>
+    <li><strong>Data-Driven & Transparent:</strong> Every recommendation is backed by research. Every decision can be explained.</li>
+</ol>
+
+<p>Every line of code serves a purpose and reflects a considered decision. The architecture supports the mission: provide personalized, evidence-based MFA recommendations that users understand and trust.</p>
+
+<hr style="margin-top: 40pt; margin-bottom: 20pt; border: none; border-top: 2px solid #2563eb;">
+
+<p style="text-align: center; color: #666; font-size: 11pt; margin-top: 20pt;">
+    <strong>CA-MFA Prototype — Complete Code Deep Dive</strong><br>
+    Every line explained. Every decision defended.<br>
+    August 2026
+</p>
+
+</body>
+</html>
